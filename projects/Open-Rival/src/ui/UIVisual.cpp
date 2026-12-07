@@ -3,6 +3,7 @@
 #include <cmath>  // std::ceil
 
 #include "gfx/Font.h"
+#include "gfx/Spritesheet.h"
 #include "gfx/TextureAtlas.h"
 
 namespace Rival {
@@ -15,6 +16,11 @@ glm::ivec2 BoxVisual::getNaturalSize() const
 glm::ivec2 ImageVisual::getNaturalSize() const
 {
     return { atlas->getImageWidth(imageKey), atlas->getImageHeight(imageKey) };
+}
+
+glm::ivec2 SpriteVisual::getNaturalSize() const
+{
+    return { spritesheet->getWidth(), spritesheet->getHeight() };
 }
 
 glm::ivec2 TextVisual::getNaturalSize() const

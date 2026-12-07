@@ -9,6 +9,7 @@
 
 #include "gfx/opengl/renderable/AtlasRenderable.h"
 #include "gfx/opengl/renderable/BoxRenderable.h"
+#include "gfx/opengl/renderable/SpriteRenderable.h"
 #include "gfx/opengl/renderable/TextRenderable.h"
 #include "ui/UIVisual.h"
 
@@ -40,6 +41,7 @@ private:
     /* clang-format off */
     using Renderable = std::variant<std::unique_ptr<BoxRenderable>,
             std::unique_ptr<AtlasRenderable>,
+            std::unique_ptr<SpriteRenderable>,
             std::unique_ptr<TextRenderable>>;
     /* clang-format on */
 
@@ -52,12 +54,13 @@ private:
         Renderable renderable;
     };
 
-    void setUpShaders() const;
+    void setUpShaders(const glm::ivec2& uiSize) const;
     void renderElement(const UIElement& element, const glm::ivec2& parentPosition);
     void renderVisual(int elementId, const UIVisual& visual, const glm::ivec2& position, const glm::ivec2& size);
     static Renderable createRenderable(const UIVisual& visual);
     static void renderBox(const BoxVisual& box, RenderData& entry, bool needsUpload);
     static void renderImage(const ImageVisual& image, RenderData& entry, bool needsUpload);
+    static void renderSprite(const SpriteVisual& sprite, RenderData& entry, bool needsUpload);
     static void renderText(const TextVisual& text, RenderData& entry, bool needsUpload);
     void cleanUpStaleEntries();
 

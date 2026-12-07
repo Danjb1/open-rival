@@ -112,6 +112,10 @@ public:
     /** Gets the size of this element, as of the last layout. */
     glm::ivec2 getSize() const;
 
+    /** Hidden elements (and their descendants) are still laid out, but are not drawn and do not receive mouse events. */
+    void setVisible(bool newVisible);
+    bool isVisible() const;
+
     /** Determines whether this element is the given element, or one of its descendants. */
     bool isWithin(const UIElement& ancestor) const;
 
@@ -190,6 +194,7 @@ private:
     glm::ivec2 minSize { 0, 0 };
 
     bool isQueuedForRemoval = false;
+    bool visible = true;
 
     std::optional<UIVisual> visual;
 

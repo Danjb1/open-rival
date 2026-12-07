@@ -46,7 +46,6 @@ GameRenderer::GameRenderer(const GameState& game,
               res.getPalette())
     , entityRenderer(res, playerContext, playerStore)
     , entityOverlayRenderer(res, playerContext)
-    , uiRenderer(playerStore, res, res, window, playerContext)
     , dragSelectRenderer(playerContext)
 {
 }
@@ -54,10 +53,7 @@ GameRenderer::GameRenderer(const GameState& game,
 void GameRenderer::render(const FrameTiming& frameTiming)
 {
     renderGameViaFramebuffer(frameTiming);
-    renderUi();
-    renderText();
     renderDragSelect();
-    renderMessages();
 }
 
 CursorDef GameRenderer::getCurrentCursor() const
@@ -167,38 +163,6 @@ void GameRenderer::renderFramebuffer(int srcWidth, int srcHeight) const
     gameFboRenderer.render(srcWidth, srcHeight);
 }
 
-void GameRenderer::renderUi()
-{
-    // Disable depth testing since we can trivially manage the rendering order ourselves
-    glDisable(GL_DEPTH_TEST);
-
-    // Use indexed texture shader
-    glUseProgram(Shaders::indexedTextureShader.programId);
-
-    // Determine our view-projection matrix
-    glm::mat4 viewProjMatrix = RenderUtils::createMenuViewProjectionMatrix(window->getAspectRatio());
-
-    // Set uniform values
-    glUniformMatrix4fv(Shaders::indexedTextureShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
-    glUniform1i(Shaders::indexedTextureShader.texUnitUniformLoc, 0);
-    glUniform1i(Shaders::indexedTextureShader.paletteTexUnitUniformLoc, 1);
-
-    // Render the UI to the screen
-    glViewport(0, 0, window->getWidth(), window->getHeight());
-    uiRenderer.renderUi();
-}
-
-void GameRenderer::renderText()
-{
-    // Disable depth testing since text is always on top
-    glDisable(GL_DEPTH_TEST);
-
-    // Render the UI to the screen
-    // (the MenuTextRenderer takes care of the shader, projection, etc.)
-    glViewport(0, 0, window->getWidth(), window->getHeight());
-    uiRenderer.renderText();
-}
-
 void GameRenderer::renderDragSelect()
 {
     if (playerContext.getCurrentAction() != PlayerAction::DragSelect)
@@ -221,52 +185,6 @@ void GameRenderer::renderDragSelect()
     // Render the drag-select to the screen
     glViewport(0, 0, window->getWidth(), window->getHeight());
     dragSelectRenderer.render();
-}
-
-// TMP
-void GameRenderer::renderMessages()
-{
-    // Render message when waiting for players
-    if (!game.isWaitingForPlayers())
-    {
-        return;
-    }
-
-    // TMP: Hardcoded hacky rendering until we have a proper menu system.
-    // The TextRenderables should be long-lived objects - we should not be recreating them every frame.
-    // Same goes for the MenuTextRenderer
-    MenuTextRenderer textRenderer(window);
-    std::vector<TextRenderable> textRenderables;
-    TextProperties nameProperties = { res.getFontRegular() };
-    glm::vec2 renderPos = { 100.f, 100.f };
-    const float rowHeight = 32;
-    const float indent = 32;
-
-    // Message
-    {
-        TextSpan textSpan = { "Waiting for players:", TextRenderable::defaultColor };
-        textRenderables.emplace_back().setText({ textSpan }, nameProperties, renderPos.x, renderPos.y);
-        renderPos.x += indent;
-        renderPos.y += rowHeight;
-    }
-
-    // Player names
-    auto notReadyClients = game.getNotReadyClients();
-    for (const auto& client : notReadyClients)
-    {
-        std::string name = client.getName();
-        TextSpan textSpan = { name, TextRenderable::defaultColor };
-        textRenderables.emplace_back().setText({ textSpan }, nameProperties, renderPos.x, renderPos.y);
-        renderPos.y += rowHeight;
-    }
-
-    // Render the text!
-    std::vector<const TextRenderable*> textRenderablePtrs;
-    for (const auto& textRenderable : textRenderables)
-    {
-        textRenderablePtrs.push_back(&textRenderable);
-    }
-    textRenderer.render(textRenderablePtrs);
 }
 
 }  // namespace Rival

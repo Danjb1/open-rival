@@ -27,7 +27,12 @@ public:
 private:
     static void initSDL();
 
+    /** Called by SDL as soon as each event is queued.
+     * This lets us respond to some events even while the game loop is blocked (e.g. while resizing the window). */
+    static bool SDLCALL onEventQueued(void* userdata, SDL_Event* e);
+
     void handleEvent(const SDL_Event& e);
+    void onPixelSizeChanged(int newWidth, int newHeight);
 
 private:
     SDL_Window* sdlWindow = nullptr;

@@ -4,7 +4,7 @@
 ## UI
 <!----------------------------------------------------------------------------->
 
-- Convert game interface to new UI system
+- Create tileable panel image for widescreen UI
 - Create pressed image for button
 - Glow effect for labels when a button is pressed
 - Button hover states?
@@ -13,7 +13,8 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- 
+- Menu background becomes stretched when resized (should keep aspect ratio)
+- Game "wobbles" when window is resized
 
 <!----------------------------------------------------------------------------->
 ## Features
@@ -50,7 +51,7 @@
 - Show unit ID in HUD
 - Show unit stats in HUD
 - Show group info in HUD when multiple units are selected
-- Expand HUD to fit larger screen resolutions
+- Find suitable artwork to fill the HUD at larger screen resolutions
 - On-screen message display (e.g. "We are under attack!")
 - Main menu
 - Loading screen

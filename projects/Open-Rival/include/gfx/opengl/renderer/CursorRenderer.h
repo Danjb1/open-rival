@@ -12,7 +12,7 @@ class TextureStore;
 class CursorRenderer
 {
 public:
-    CursorRenderer(const TextureStore& textureStore, const Window* window, const Input& input);
+    CursorRenderer(const TextureStore& textureStore, const Window* window, const Input& input, float uiScale);
     void render(const CursorDef& cursorDef, float timeSinceLastRender);
 
 private:
@@ -25,6 +25,7 @@ private:
     const TextureStore& textureStore;
     const Window* window;
     const Input& input;
+    float uiScale;
 
     SpriteRenderable cursorRenderable;
     CursorDef prevCursor = Cursor::arrow;

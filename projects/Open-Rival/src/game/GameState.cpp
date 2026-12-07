@@ -2,7 +2,9 @@
 
 #include <magic_enum/magic_enum.hpp>
 
-#include <map>  // std::cend
+#include <algorithm>  // std::max
+#include <cmath>      // std::lround
+#include <map>        // std::cend
 #include <stdexcept>
 #include <string>
 #include <utility>  // std::move
@@ -10,13 +12,11 @@
 #include "application/Application.h"
 #include "entity/components/HealthComponent.h"  // TMP
 #include "entity/components/OwnerComponent.h"
-#include "game/GameInterface.h"
 #include "game/Race.h"
 #include "gfx/Image.h"
 #include "gfx/Palette.h"
 #include "gfx/RenderUtils.h"
 #include "gfx/Spritesheet.h"
-#include "gfx/opengl/renderer/MenuTextRenderer.h"  // TMP
 #include "net/Connection.h"
 #include "net/packet-handlers/GameCommandPacketHandler.h"
 #include "net/packet-handlers/PacketHandler.h"
@@ -39,13 +39,15 @@ GameState::GameState(Application& app,
     , playerStates(std::move(playerStates))
     , world(std::move(scenarioToMove))
     , randomizer(std::move(randomizer))
-    , viewport(0, 0, window->getWidth(), window->getHeight() - GameInterface::uiHeight)
+    , uiScale(app.getUIScale())
+    , viewport(calculateViewport())
     , camera(0.0f,
               0.0f,
               RenderUtils::pxToCamera_X(static_cast<float>(viewport.width)),
               RenderUtils::pxToCamera_Y(static_cast<float>(viewport.height)),
               *world)
     , playerContext()
+    , gameInterface(res, *this, playerContext)
     , mousePicker(std::make_shared<MousePicker>(camera, viewport, *world, playerContext, *this, *this, app.getInput()))
 {
     // Register PacketHandlers
@@ -59,6 +61,43 @@ void GameState::onLoad()
 }
 
 void GameState::update(int delta)
+{
+    updateGame(delta);
+
+    std::vector<std::string> waitingForPlayerNames;
+    if (isWaitingForPlayers())
+    {
+        for (const ClientInfo& client : getNotReadyClients())
+        {
+            waitingForPlayerNames.push_back(client.getName());
+        }
+    }
+    gameInterface.update(getUISize(), waitingForPlayerNames);
+}
+
+void GameState::onWindowResized()
+{
+    viewport = calculateViewport();
+    camera.setDefaultSize(RenderUtils::pxToCamera_X(static_cast<float>(viewport.width)),
+            RenderUtils::pxToCamera_Y(static_cast<float>(viewport.height)));
+    gameInterface.layout(getUISize());
+}
+
+Rect GameState::calculateViewport() const
+{
+    // The game fills whatever space is left above the UI
+    const int uiHeightPx = static_cast<int>(std::lround(GameInterface::uiHeight * uiScale));
+    const int viewportHeight = std::max(0, window->getHeight() - uiHeightPx);
+    return { 0, 0, window->getWidth(), viewportHeight };
+}
+
+glm::ivec2 GameState::getUISize() const
+{
+    return { static_cast<int>(std::lround(window->getWidth() / uiScale)),
+        static_cast<int>(std::lround(window->getHeight() / uiScale)) };
+}
+
+void GameState::updateGame(int delta)
 {
     pollNetwork();
     if (!isTickReady())
@@ -198,7 +237,7 @@ void GameState::updateEntities(int delta) const
 void GameState::render(const FrameTiming& frameTiming)
 {
     Renderer* renderer = app.getRenderer();
-    renderer->renderGame(frameTiming);
+    renderer->renderGame(gameInterface.getUIRoot(), frameTiming);
 }
 
 void GameState::onKeyEvent(const KeyEvent& evt)

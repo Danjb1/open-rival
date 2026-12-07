@@ -101,9 +101,7 @@ set(OPEN_RIVAL_SOURCES
     src/gfx/opengl/renderer/EntityRenderer.cpp
     src/gfx/opengl/renderer/FramebufferRenderer.cpp
     src/gfx/opengl/renderer/GameRenderer.cpp
-    src/gfx/opengl/renderer/GameUIRenderer.cpp
     src/gfx/opengl/renderer/MapBorderRenderer.cpp
-    src/gfx/opengl/renderer/MenuTextRenderer.cpp
     src/gfx/opengl/renderer/TileRenderer.cpp
     src/gfx/opengl/renderer/UIRenderer.cpp
     src/input/Input.cpp
@@ -144,9 +142,11 @@ set(OPEN_RIVAL_SOURCES
     src/ui/UIRoot.cpp
     src/ui/UIVisual.cpp
     src/ui/containers/FlatContainer.cpp
+    src/ui/widgets/BoxView.cpp
     src/ui/widgets/Button.cpp
     src/ui/widgets/ImageView.cpp
     src/ui/widgets/Label.cpp
+    src/ui/widgets/SpriteView.cpp
     src/utils/BinaryFileReader.cpp
     src/utils/BufferUtils.cpp
     src/utils/DebugUtils.cpp
@@ -270,9 +270,7 @@ set(OPEN_RIVAL_HEADERS
     include/gfx/opengl/renderer/EntityRenderer.h
     include/gfx/opengl/renderer/FramebufferRenderer.h
     include/gfx/opengl/renderer/GameRenderer.h
-    include/gfx/opengl/renderer/GameUIRenderer.h
     include/gfx/opengl/renderer/MapBorderRenderer.h
-    include/gfx/opengl/renderer/MenuTextRenderer.h
     include/gfx/opengl/renderer/TileRenderer.h
     include/gfx/opengl/renderer/UIRenderer.h
     include/input/Input.h
@@ -311,9 +309,11 @@ set(OPEN_RIVAL_HEADERS
     include/ui/UIRoot.h
     include/ui/UIVisual.h
     include/ui/containers/FlatContainer.h
+    include/ui/widgets/BoxView.h
     include/ui/widgets/Button.h
     include/ui/widgets/ImageView.h
     include/ui/widgets/Label.h
+    include/ui/widgets/SpriteView.h
     include/utils/BinaryFileReader.h
     include/utils/BufferUtils.h
     include/utils/CollectionUtils.h

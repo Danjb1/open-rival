@@ -7,6 +7,7 @@
 #include "gfx/Palette.h"
 #include "gfx/PaletteUtils.h"
 #include "gfx/RenderUtils.h"
+#include "gfx/Spritesheet.h"
 #include "gfx/Texture.h"
 #include "gfx/TextureAtlas.h"
 #include "gfx/opengl/Shaders.h"
@@ -23,21 +24,28 @@ UIRenderer::UIRenderer(const TextureStore& textureStore, const Window* window)
 
 void UIRenderer::render(const UIRoot& uiRoot)
 {
+    if (uiRoot.getSize().x <= 0 || uiRoot.getSize().y <= 0)
+    {
+        // Not laid out yet
+        return;
+    }
+
     // Disable depth testing since we are drawing in tree order
     glDisable(GL_DEPTH_TEST);
 
     glViewport(0, 0, window->getWidth(), window->getHeight());
 
-    setUpShaders();
+    // The UI's size determines its scale; the root always fills the window
+    setUpShaders(uiRoot.getSize());
 
     drawnElementIds.clear();
     renderElement(uiRoot, { 0, 0 });
     cleanUpStaleEntries();
 }
 
-void UIRenderer::setUpShaders() const
+void UIRenderer::setUpShaders(const glm::ivec2& uiSize) const
 {
-    const glm::mat4 viewProjMatrix = RenderUtils::createMenuViewProjectionMatrix(window->getAspectRatio());
+    const glm::mat4 viewProjMatrix = RenderUtils::createUIViewProjectionMatrix(uiSize);
 
     glUseProgram(Shaders::boxShader.programId);
     glUniformMatrix4fv(Shaders::boxShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
@@ -59,6 +67,11 @@ void UIRenderer::setUpShaders() const
 
 void UIRenderer::renderElement(const UIElement& element, const glm::ivec2& parentPosition)
 {
+    if (!element.isVisible())
+    {
+        return;
+    }
+
     const glm::ivec2 position = parentPosition + element.getPosition();
 
     if (const UIVisual* visual = element.getVisual())
@@ -105,6 +118,10 @@ void UIRenderer::renderVisual(int elementId, const UIVisual& visual, const glm::
     {
         renderImage(*image, entry, needsUpload);
     }
+    else if (const SpriteVisual* sprite = std::get_if<SpriteVisual>(&visual))
+    {
+        renderSprite(*sprite, entry, needsUpload);
+    }
     else if (const TextVisual* text = std::get_if<TextVisual>(&visual))
     {
         renderText(*text, entry, needsUpload);
@@ -116,6 +133,11 @@ UIRenderer::Renderable UIRenderer::createRenderable(const UIVisual& visual)
     if (const ImageVisual* image = std::get_if<ImageVisual>(&visual))
     {
         return std::make_unique<AtlasRenderable>(image->atlas, 1);
+    }
+
+    if (const SpriteVisual* sprite = std::get_if<SpriteVisual>(&visual))
+    {
+        return std::make_unique<SpriteRenderable>(sprite->spritesheet, 1);
     }
 
     if (std::holds_alternative<TextVisual>(visual))
@@ -154,6 +176,31 @@ void UIRenderer::renderImage(const ImageVisual& image, RenderData& entry, bool n
     glUniform1f(Shaders::indexedTextureShader.paletteTxYUnitUniformLoc,
             PaletteUtils::getPaletteTxY(image.atlas->getPaletteIndex()));
     renderable.draw();
+}
+
+void UIRenderer::renderSprite(const SpriteVisual& sprite, RenderData& entry, bool needsUpload)
+{
+    SpriteRenderable& renderable = *std::get<std::unique_ptr<SpriteRenderable>>(entry.renderable);
+
+    if (needsUpload)
+    {
+        renderable.setSprites({ { entry.position, entry.size, sprite.spriteIndex } });
+    }
+
+    glUseProgram(Shaders::indexedTextureShader.programId);
+    glUniform1f(Shaders::indexedTextureShader.paletteTxYUnitUniformLoc,
+            PaletteUtils::getPaletteTxY(PaletteUtils::paletteIndexGame));
+    if (!sprite.isTransparent)
+    {
+        glUniform1f(Shaders::indexedTextureShader.transparentIndex, -1);
+    }
+
+    renderable.draw();
+
+    if (!sprite.isTransparent)
+    {
+        glUniform1f(Shaders::indexedTextureShader.transparentIndex, Palette::globalTransparentColor);
+    }
 }
 
 void UIRenderer::renderText(const TextVisual& text, RenderData& entry, bool needsUpload)

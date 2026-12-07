@@ -11,6 +11,7 @@
 
 namespace Rival {
 
+class Spritesheet;
 class TextureAtlas;
 
 /** A solid-coloured box that fills the element. */
@@ -38,6 +39,22 @@ struct ImageVisual
     bool operator==(const ImageVisual& other) const = default;
 };
 
+/** A sprite from a spritesheet, stretched to fill the element. */
+struct SpriteVisual
+{
+    /** Once an element is showing a sprite, it should not switch to a sprite from a different spritesheet. */
+    std::shared_ptr<const Spritesheet> spritesheet;
+    int spriteIndex = 0;
+
+    /** If false, the palette's transparent color is drawn as-is (e.g. for portraits, which use it as a background). */
+    bool isTransparent = true;
+
+    /** Gets the size of a single sprite. */
+    glm::ivec2 getNaturalSize() const;
+
+    bool operator==(const SpriteVisual& other) const = default;
+};
+
 /** A single line of text, drawn from the element's top-left corner. */
 struct TextVisual
 {
@@ -51,7 +68,7 @@ struct TextVisual
 };
 
 /** Describes how a UIElement should be drawn, independent of any graphics API. */
-using UIVisual = std::variant<BoxVisual, ImageVisual, TextVisual>;
+using UIVisual = std::variant<BoxVisual, ImageVisual, SpriteVisual, TextVisual>;
 
 /** Gets the size at which a visual would naturally be drawn. */
 glm::ivec2 getNaturalSize(const UIVisual& visual);

@@ -12,10 +12,12 @@
 
 namespace Rival {
 
-CursorRenderer::CursorRenderer(const TextureStore& textureStore, const Window* window, const Input& input)
+CursorRenderer::CursorRenderer(
+        const TextureStore& textureStore, const Window* window, const Input& input, float uiScale)
     : textureStore(textureStore)
     , window(window)
     , input(input)
+    , uiScale(uiScale)
     , cursorRenderable(textureStore.getCursorSpritesheet(), 1)
 {
 }
@@ -28,8 +30,10 @@ void CursorRenderer::render(const CursorDef& cursorDef, float timeSinceLastRende
     // Use indexed texture shader
     glUseProgram(Shaders::indexedTextureShader.programId);
 
-    // Determine our view-projection matrix
-    glm::mat4 viewProjMatrix = RenderUtils::createMenuViewProjectionMatrix(window->getAspectRatio());
+    // Determine our view-projection matrix.
+    // The cursor is drawn in window pixels, so its size is independent of the window size.
+    const glm::ivec2 windowSize { window->getWidth(), window->getHeight() };
+    glm::mat4 viewProjMatrix = RenderUtils::createUIViewProjectionMatrix(windowSize);
 
     // Set uniform values
     glUniformMatrix4fv(Shaders::indexedTextureShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
@@ -44,21 +48,11 @@ void CursorRenderer::render(const CursorDef& cursorDef, float timeSinceLastRende
     // Render the cursor to the whole screen
     glViewport(0, 0, window->getWidth(), window->getHeight());
 
-    // Get the mouse position relative to the window, in pixels
-    const glm::ivec2 mouseInViewport = input.getMousePosition();
-    const int mouseX = mouseInViewport.x;
-    const int mouseY = mouseInViewport.y;
-
-    // Calculate the mouse position in the range 0-1.
-    // (If the mouse is outside of the window, these values will lie outside the range).
-    float normalizedMouseX = static_cast<float>(mouseX) / window->getWidth();
-    float normalizedMouseY = static_cast<float>(mouseY) / window->getHeight();
-
     // Determine the cursor image position, offset based on the cursor hotspot
-    const glm::vec2 cursorSize = { RenderUtils::cursorWidthPx, RenderUtils::cursorHeightPx };
-    const glm::ivec2 uiSize = RenderUtils::getUISize(window->getAspectRatio());
-    const glm::vec2 position = { normalizedMouseX * uiSize.x - cursorDef.hotspotX * cursorSize.x,
-        normalizedMouseY * uiSize.y - cursorDef.hotspotY * cursorSize.y };
+    const glm::vec2 mousePos = input.getMousePosition();
+    const glm::vec2 cursorSize = glm::vec2 { RenderUtils::cursorWidthPx, RenderUtils::cursorHeightPx } * uiScale;
+    const glm::vec2 hotspot { cursorDef.hotspotX, cursorDef.hotspotY };
+    const glm::vec2 position = mousePos - hotspot * cursorSize;
 
     // Animate
     const int spriteIndex = animateCursor(cursorDef, timeSinceLastRender);

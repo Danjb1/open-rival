@@ -9,7 +9,6 @@
 #include "gfx/opengl/renderer/FramebufferRenderer.h"
 #include "gfx/opengl/renderer/MapBorderRenderer.h"
 #include "gfx/opengl/renderer/TileRenderer.h"
-#include "gfx/opengl/renderer/GameUIRenderer.h"
 #include "ui/Cursor.h"
 #include "utils/TimeUtils.h"
 
@@ -47,10 +46,7 @@ private:
     void renderGame(int viewportWidth, int viewportHeight, const FrameTiming& frameTiming);
     void renderGameOverlays(const glm::mat4& viewProjMatrix);
     void renderFramebuffer(int srcWidth, int srcHeight) const;
-    void renderUi();
-    void renderText();
     void renderDragSelect();
-    void renderMessages();
 
 private:
     // Framebuffer size, in pixels.
@@ -82,7 +78,6 @@ private:
     FramebufferRenderer gameFboRenderer;
     TileRenderer tileRenderer;
     MapBorderRenderer mapBorderRenderer;
-    GameUIRenderer uiRenderer;
     DragSelectRenderer dragSelectRenderer;
 };
 

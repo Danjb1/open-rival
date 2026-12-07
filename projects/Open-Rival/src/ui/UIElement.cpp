@@ -208,6 +208,16 @@ glm::ivec2 UIElement::getSize() const
     return size;
 }
 
+void UIElement::setVisible(bool newVisible)
+{
+    visible = newVisible;
+}
+
+bool UIElement::isVisible() const
+{
+    return visible;
+}
+
 bool UIElement::containsPoint(const glm::ivec2& point) const
 {
     return 0 <= point.x && point.x < size.x  //
@@ -327,7 +337,7 @@ UIElement* UIElement::dispatchMouseMoveEvent(const MouseMoveEvent& evt)
         UIElement& child = *children[i];
         MouseMoveEvent childEvt { evt.position - child.position };
 
-        if (!child.containsPoint(childEvt.position))
+        if (!child.visible || !child.containsPoint(childEvt.position))
         {
             continue;
         }
@@ -349,7 +359,7 @@ bool UIElement::dispatchMouseButtonEvent(const MouseButtonEvent& evt)
         UIElement& child = *children[i];
         MouseButtonEvent childEvt { evt.button, evt.position - child.position, evt.isPress };
 
-        if (!child.containsPoint(childEvt.position))
+        if (!child.visible || !child.containsPoint(childEvt.position))
         {
             continue;
         }

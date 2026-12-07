@@ -105,12 +105,19 @@ SDLWindowImpl::SDLWindowImpl(int width, int height, const char* title)
 {
     initSDL();
 
-    sdlWindow = SDL_CreateWindow(title, width, height, SDL_WINDOW_OPENGL);
+    sdlWindow = SDL_CreateWindow(title, width, height, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 
     if (sdlWindow == nullptr)
     {
         LOG_ERROR("Failed to create window");
         throw std::runtime_error(SDL_GetError());
+    }
+
+    SDL_SetWindowMinimumSize(sdlWindow, minWidth, minHeight);
+
+    if (!SDL_AddEventWatch(&SDLWindowImpl::onEventQueued, this))
+    {
+        LOG_WARN("Failed to add event watch! SDL Error: {}", SDL_GetError());
     }
 
     glContext = SDL_GL_CreateContext(sdlWindow);
@@ -143,6 +150,8 @@ SDLWindowImpl::SDLWindowImpl(int width, int height, const char* title)
 
 SDLWindowImpl::~SDLWindowImpl()
 {
+    SDL_RemoveEventWatch(&SDLWindowImpl::onEventQueued, this);
+
 #ifdef ENABLE_IMGUI
     ImGui_ImplSDL3_Shutdown();
 #endif
@@ -209,6 +218,45 @@ void SDLWindowImpl::pollEvents()
             handleEvent(e);
         }
     }
+}
+
+bool SDLCALL SDLWindowImpl::onEventQueued(void* userdata, SDL_Event* e)
+{
+    SDLWindowImpl* self = static_cast<SDLWindowImpl*>(userdata);
+    if (!self->listener || e->window.windowID != SDL_GetWindowID(self->sdlWindow))
+    {
+        return true;
+    }
+
+    // While the window is being resized, the game loop is blocked inside SDL_PollEvent, so we have to handle resizing
+    // (and redraw the window) here. Otherwise, the window contents would stay black until the resize finished.
+    switch (e->type)
+    {
+    case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        self->onPixelSizeChanged(e->window.data1, e->window.data2);
+        break;
+
+    case SDL_EVENT_WINDOW_EXPOSED:
+        self->listener->onWindowExposed();
+        break;
+
+    default:
+        break;
+    }
+
+    // The return value is ignored for event watches
+    return true;
+}
+
+void SDLWindowImpl::onPixelSizeChanged(int newWidth, int newHeight)
+{
+    if (newWidth == width && newHeight == height)
+    {
+        return;
+    }
+
+    setSize(newWidth, newHeight);
+    listener->onWindowResized();
 }
 
 void SDLWindowImpl::handleEvent(const SDL_Event& e)

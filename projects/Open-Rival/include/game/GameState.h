@@ -7,6 +7,7 @@
 
 #include "application/State.h"
 #include "commands/GameCommand.h"
+#include "game/GameInterface.h"
 #include "game/MousePicker.h"
 #include "game/PlayerContext.h"
 #include "game/PlayerState.h"
@@ -65,6 +66,7 @@ public:
     void onKeyEvent(const KeyEvent& evt) override;
     void onMouseButtonEvent(const MouseButtonEvent& evt) override;
     void onMouseWheelEvent(const MouseWheelEvent& evt) override;
+    void onWindowResized() override;
     void update(int delta) override;
     void render(const FrameTiming& frameTiming) override;
 #ifdef ENABLE_IMGUI
@@ -100,6 +102,9 @@ public:
     const PlayerContext& getPlayerContext() const;
 
 private:
+    void updateGame(int delta);
+    Rect calculateViewport() const;
+    glm::ivec2 getUISize() const;
     bool isTickReady() const;
     void pollNetwork();
     void earlyUpdateEntities() const;
@@ -128,6 +133,9 @@ private:
     /** Random engine used to generate random numbers. */
     std::shared_ptr<std::mt19937> randomizer;
 
+    /** Scale at which the in-game UI is rendered (1 = pixel-perfect). */
+    float uiScale;
+
     /** The rectangle on the screen to which the game is rendered (pixels). */
     Rect viewport;
 
@@ -136,6 +144,9 @@ private:
 
     /** Local player context. */
     PlayerContext playerContext;
+
+    /** The in-game UI. */
+    GameInterface gameInterface;
 
     /** Object used to find what's under the mouse. */
     std::shared_ptr<MousePicker> mousePicker;

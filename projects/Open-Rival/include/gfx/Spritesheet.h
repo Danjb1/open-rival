@@ -17,6 +17,18 @@ public:
 
     const std::vector<float> getTexCoords(int index) const;
 
+    /** Gets the width of one image within the texture. */
+    int getWidth() const
+    {
+        return width;
+    }
+
+    /** Gets the height of one image within the texture. */
+    int getHeight() const
+    {
+        return height;
+    }
+
 public:
     std::shared_ptr<const Texture> texture;
 

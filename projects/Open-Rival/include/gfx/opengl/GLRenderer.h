@@ -24,7 +24,7 @@ struct CursorDef;
 class GLRenderer : public Renderer
 {
 public:
-    GLRenderer(Window* window, const Input& input);
+    GLRenderer(Window* window, const Input& input, float uiScale);
     ~GLRenderer();
 
 #ifdef ENABLE_IMGUI
@@ -36,7 +36,7 @@ public:
     void onEnterLobby(LobbyState* lobby) override;
 
     void onEnterGame(GameState* game) override;
-    void renderGame(const FrameTiming& frameTiming) override;
+    void renderGame(const UIRoot& uiRoot, const FrameTiming& frameTiming) override;
 
     void renderUi(const UIRoot& uiRoot, const FrameTiming& frameTiming) override;
 
@@ -59,6 +59,7 @@ private:
 private:
     Window* window;
     const Input& input;
+    float uiScale;
     std::unique_ptr<UIRenderer> uiRenderer;
     std::unique_ptr<GameRenderer> gameRenderer;
 

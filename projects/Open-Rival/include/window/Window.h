@@ -14,6 +14,11 @@ public:
 
     virtual void onExitRequested() = 0;
     virtual void onFocusLost() = 0;
+    virtual void onWindowResized() = 0;
+
+    /** Called when the window contents need to be redrawn immediately (e.g. while the window is being resized, during
+     * which time the game loop is blocked). */
+    virtual void onWindowExposed() = 0;
     virtual void onKeyEvent(const KeyEvent& evt) = 0;
     virtual void onMouseButtonEvent(const MouseButtonEvent& evt) = 0;
     virtual void onMouseMoveEvent(const MouseMoveEvent& evt) = 0;
@@ -23,6 +28,10 @@ public:
 class Window
 {
 public:
+    /** Minimum window size, in pixels; the UI is designed for the original resolution. */
+    static constexpr int minWidth = 800;
+    static constexpr int minHeight = 600;
+
     Window(int width, int height, const char* title);
     virtual ~Window() = default;
 
@@ -62,6 +71,10 @@ public:
     {
         return vsyncEnabled;
     }
+
+protected:
+    /** Records a new window size (in pixels). */
+    void setSize(int newWidth, int newHeight);
 
 protected:
     WindowListener* listener = nullptr;

@@ -25,7 +25,8 @@ Application::Application(json& cfg,
         Renderer* renderer,
         AudioSystem& audioSystem,
         Resources& res,
-        FT_Library fontLib)
+        FT_Library fontLib,
+        float uiScale)
     : cfg(cfg)
     , window(window)
     , input(input)
@@ -33,6 +34,7 @@ Application::Application(json& cfg,
     , audioSystem(audioSystem)
     , res(res)
     , fontLib(fontLib)
+    , uiScale(uiScale)
 {
     window->setListener(this);
 }
@@ -131,26 +133,11 @@ void Application::start(std::unique_ptr<State> initialState)
                     now - lastUpdate, std::chrono::milliseconds(TimeUtils::timeStepMs));
             frameTiming.timeSinceLastUpdate = std::chrono::duration<float>(timeSinceLastUpdate).count();
 
-#ifdef ENABLE_IMGUI
-            // Build this frame's ImGui UI. This must happen before rendering
-            // the State, since the Renderer draws the resulting ImGui data.
-            renderer->beginImGuiFrame();
-            window->beginImGuiFrame();
-            ImGui::NewFrame();
-            buildImGui();
-            ImGui::Render();
-#endif
-
             // Render the game, once per iteration. With vsync enabled, this
             // will be called at the same frequency as the screen's refresh
             // rate. Otherwise, this will be called at a frequency that
             // matches our target FPS.
-            state->render(frameTiming);
-
-            // Update the window with our newly-rendered game.
-            // If vsync is enabled, this will block execution until the
-            // next swap interval.
-            window->swapBuffers();
+            renderFrame(frameTiming);
         }
         else
         {
@@ -165,6 +152,26 @@ void Application::start(std::unique_ptr<State> initialState)
     }
 }
 
+void Application::renderFrame(const FrameTiming& frameTiming)
+{
+#ifdef ENABLE_IMGUI
+    // Build this frame's ImGui UI. This must happen before rendering
+    // the State, since the Renderer draws the resulting ImGui data.
+    renderer->beginImGuiFrame();
+    window->beginImGuiFrame();
+    ImGui::NewFrame();
+    buildImGui();
+    ImGui::Render();
+#endif
+
+    state->render(frameTiming);
+
+    // Update the window with our newly-rendered game.
+    // If vsync is enabled, this will block execution until the
+    // next swap interval.
+    window->swapBuffers();
+}
+
 void Application::onExitRequested()
 {
     exiting = true;
@@ -174,6 +181,24 @@ void Application::onFocusLost()
 {
     // We won't receive any key / button release events while unfocused
     input.releaseAll();
+}
+
+void Application::onWindowResized()
+{
+    if (state)
+    {
+        state->onWindowResized();
+    }
+}
+
+void Application::onWindowExposed()
+{
+    if (state)
+    {
+        // The game loop may be blocked (e.g. while resizing the window), so redraw the current state as-is.
+        // Since no time has passed as far as the game logic is concerned, animations will pause until we resume.
+        renderFrame({});
+    }
 }
 
 // Note that we always update the Input BEFORE forwarding events to the State,

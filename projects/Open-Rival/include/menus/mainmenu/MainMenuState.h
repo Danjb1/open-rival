@@ -24,6 +24,7 @@ public:
     void onKeyEvent(const KeyEvent& evt) override;
     void onMouseButtonEvent(const MouseButtonEvent& evt) override;
     void onMouseMoveEvent(const MouseMoveEvent& evt) override;
+    void onWindowResized() override;
     void update(int delta) override;
     void render(const FrameTiming& frameTiming) override;
     // End State override

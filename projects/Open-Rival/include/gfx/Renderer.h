@@ -33,8 +33,8 @@ public:
     /** Called whenever we enter the GameState. */
     virtual void onEnterGame(GameState* game) = 0;
 
-    /** Renders the GameState to the viewport. */
-    virtual void renderGame(const FrameTiming& frameTiming) = 0;
+    /** Renders the GameState to the viewport (including in-game UI). */
+    virtual void renderGame(const UIRoot& uiRoot, const FrameTiming& frameTiming) = 0;
 
     /** Renders a UI to the viewport. */
     virtual void renderUi(const UIRoot& uiRoot, const FrameTiming& frameTiming) = 0;

@@ -10,6 +10,13 @@ Window::Window(int width, int height, const char* title)
 {
 }
 
+void Window::setSize(int newWidth, int newHeight)
+{
+    width = newWidth;
+    height = newHeight;
+    aspectRatio = static_cast<double>(width) / height;
+}
+
 void Window::setListener(WindowListener* newListener)
 {
     listener = newListener;

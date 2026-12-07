@@ -63,6 +63,10 @@ public:
 
     void applyZoom(float zoomDelta);
 
+    /** Sets the size of the visible region at the default zoom level, in camera units.
+     * The top-left corner stays put, unless that would show beyond the edge of the map. */
+    void setDefaultSize(float width, float height);
+
     bool contains(float px, float py) const;
 
 public:

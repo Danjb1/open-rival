@@ -4,6 +4,7 @@
 #endif
 #include <spdlog/spdlog.h>
 
+#include <algorithm>  // std::max
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -66,6 +67,17 @@ static void initLogging(const json& cfg)
     LogUtils::makeLogCategories(cfg, defaultLogLevel);
 }
 
+static float readUIScale(const json& cfg)
+{
+    const float uiScale = ConfigUtils::get(cfg, "uiScale", 1.0f);
+    if (uiScale <= 0.f)
+    {
+        LOG_WARN("Invalid uiScale: {}", uiScale);
+        return 1.0f;
+    }
+    return uiScale;
+}
+
 static void startApplication(const ProgramOptions& options)
 {
     // Read the config file first, since this determines our logging capabilities
@@ -82,7 +94,9 @@ static void startApplication(const ProgramOptions& options)
 
     // --- Window ---
     // Note that the Window keeps a pointer to the title, so we use a string literal here
-    SDLWindowImpl window(800, 600, "Rival Realms (Open-Rival v" OPEN_RIVAL_VERSION_STRING ")");
+    const int windowWidth = (std::max)(Window::minWidth, ConfigUtils::get(cfg, "windowWidth", Window::minWidth));
+    const int windowHeight = (std::max)(Window::minHeight, ConfigUtils::get(cfg, "windowHeight", Window::minHeight));
+    SDLWindowImpl window(windowWidth, windowHeight, "Rival Realms (Open-Rival v" OPEN_RIVAL_VERSION_STRING ")");
     if (options.hasWindowPosition())
     {
         auto windowPos = options.getWindowPos();
@@ -93,7 +107,8 @@ static void startApplication(const ProgramOptions& options)
     Input input;
 
     // --- Rendering ---
-    GLRenderer renderer(&window, input);
+    const float uiScale = readUIScale(cfg);
+    GLRenderer renderer(&window, input, uiScale);
 
     // --- Fonts ---
     if (FT_Error err = FT_Init_FreeType(&fontLib))
@@ -115,7 +130,7 @@ static void startApplication(const ProgramOptions& options)
     NetUtils::initNetworking();
 
     // Create the application
-    Application app(cfg, &window, input, &renderer, audioSystem, res, fontLib);
+    Application app(cfg, &window, input, &renderer, audioSystem, res, fontLib, uiScale);
 
     // In multiplayer, go directly to the lobby
     if (options.isNetworked())

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 
 #include "gfx/RenderConstants.h"
 
@@ -94,5 +95,10 @@ glm::mat4 createGameViewProjectionMatrix(const Camera& camera, int viewportWidth
  * Creates a view-projection matrix for rendering to a menu.
  */
 glm::mat4 createMenuViewProjectionMatrix(double aspectRatio);
+
+/**
+ * Creates a view-projection matrix that stretches a UI of the given size (in UI co-ordinates) to fill the viewport.
+ */
+glm::mat4 createUIViewProjectionMatrix(const glm::ivec2& uiSize);
 
 }}  // namespace Rival::RenderUtils

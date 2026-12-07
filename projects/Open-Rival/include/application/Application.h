@@ -35,7 +35,8 @@ public:
             Renderer* renderer,
             AudioSystem& audioSystem,
             Resources& res,
-            FT_Library fontLib);
+            FT_Library fontLib,
+            float uiScale);
 
     /**
      * Runs the Application until the user exits.
@@ -45,6 +46,8 @@ public:
     // Begin WindowListener override
     void onExitRequested() override;
     void onFocusLost() override;
+    void onWindowResized() override;
+    void onWindowExposed() override;
     void onKeyEvent(const KeyEvent& evt) override;
     void onMouseButtonEvent(const MouseButtonEvent& evt) override;
     void onMouseMoveEvent(const MouseMoveEvent& evt) override;
@@ -117,8 +120,17 @@ public:
         return fontLib;
     }
 
+    /** Gets the scale at which the in-game UI and cursor are rendered (1 = pixel-perfect). */
+    float getUIScale() const
+    {
+        return uiScale;
+    }
+
 private:
     void makeNextStateActive();
+
+    /** Renders the current State and presents it to the window. */
+    void renderFrame(const FrameTiming& frameTiming);
 
 #ifdef ENABLE_IMGUI
     /** Builds the ImGui UI for the current frame. */
@@ -141,6 +153,7 @@ private:
     AudioSystem& audioSystem;
     Resources& res;
     FT_Library fontLib;
+    float uiScale;
 
     std::unique_ptr<State> state;
     std::unique_ptr<State> nextState;

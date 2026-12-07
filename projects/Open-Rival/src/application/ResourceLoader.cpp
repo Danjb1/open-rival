@@ -347,8 +347,8 @@ std::shared_ptr<const Spritesheet> ResourceLoader::initCursorSpritesheet(const T
 std::shared_ptr<const Spritesheet> ResourceLoader::initPortraitSpritesheet(const TextureStore& textureStore)
 {
     return std::make_shared<const Spritesheet>(textureStore.getTexture(txIndexPortraits),
-            static_cast<int>(GameInterface::portrait.width),
-            static_cast<int>(GameInterface::portrait.height),
+            GameInterface::portraitWidth,
+            GameInterface::portraitHeight,
             1);
 }
 

@@ -92,6 +92,20 @@ void Camera::applyZoom(float zoomDelta)
     centreOnPoint(position.x, position.y);
 }
 
+void Camera::setDefaultSize(float width, float height)
+{
+    // Keep the top-left corner where it is, so the view only grows or shrinks at the bottom-right
+    // (e.g. when resizing the window)
+    const float left = getLeft();
+    const float top = getTop();
+
+    defaultWidth = width;
+    defaultHeight = height;
+
+    // This also performs a bounds check, since the size of the visible region has changed
+    centreOnPoint(left + getWidth() / 2, top + getHeight() / 2);
+}
+
 bool Camera::contains(float px, float py) const
 {
     return px > getLeft() && px < getRight() && py > getTop() && py < getBottom();

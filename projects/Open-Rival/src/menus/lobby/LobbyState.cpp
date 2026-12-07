@@ -161,6 +161,11 @@ void LobbyState::onLoad()
     }
 }
 
+void LobbyState::onWindowResized()
+{
+    uiRoot->update(RenderUtils::getUISize(window->getAspectRatio()));
+}
+
 void LobbyState::update(int /* delta */)
 {
     pollNetwork();

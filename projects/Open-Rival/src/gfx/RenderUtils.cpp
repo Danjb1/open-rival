@@ -151,8 +151,12 @@ glm::mat4 createGameViewProjectionMatrix(const Camera& camera, int viewportWidth
 
 glm::mat4 createMenuViewProjectionMatrix(double aspectRatio)
 {
-    // We position our camera to look at the centre of the menu
-    const glm::ivec2 uiSize = getUISize(aspectRatio);
+    return createUIViewProjectionMatrix(getUISize(aspectRatio));
+}
+
+glm::mat4 createUIViewProjectionMatrix(const glm::ivec2& uiSize)
+{
+    // We position our camera to look at the centre of the UI
     const float cameraX = uiSize.x / 2.0f;
     const float cameraY = uiSize.y / 2.0f;
     const glm::mat4 view = createViewMatrix(cameraX, cameraY);

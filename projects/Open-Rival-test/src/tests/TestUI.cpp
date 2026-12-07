@@ -422,6 +422,43 @@ SCENARIO("Elements can be removed during event handling", "[ui]")
     }
 }
 
+SCENARIO("Hidden elements do not receive mouse events", "[ui]")
+{
+    GIVEN("A root containing a hidden element")
+    {
+        UIRoot root;
+        TestElement* elem = nullptr;
+        root.addChild(makeTestElement({ 100, 100 }, elem));
+        elem->setVisible(false);
+        root.update(viewportSize);
+
+        WHEN("the element is hovered and clicked")
+        {
+            const bool isHovered = root.sendMouseMoveEvent({ { 50, 50 } });
+            const bool isHandled = root.sendMouseButtonEvent({ MouseButton::Left, { 50, 50 }, true });
+
+            THEN("the element receives nothing")
+            {
+                REQUIRE_FALSE(isHovered);
+                REQUIRE_FALSE(isHandled);
+                REQUIRE(elem->numEnters == 0);
+                REQUIRE(elem->numClicks == 0);
+            }
+        }
+
+        WHEN("the element is shown again and clicked")
+        {
+            elem->setVisible(true);
+            root.sendMouseButtonEvent({ MouseButton::Left, { 50, 50 }, true });
+
+            THEN("the element is clicked")
+            {
+                REQUIRE(elem->numClicks == 1);
+            }
+        }
+    }
+}
+
 SCENARIO("Each element has a unique ID", "[ui]")
 {
     UIElement first;

@@ -6,87 +6,76 @@
 #include <string>
 #include <vector>
 
-#include "gfx/RenderConstants.h"
-#include "gfx/Spritesheet.h"
-#include "gfx/TextureAtlas.h"
-#include "utils/Rect.h"
+#include "ui/UIRoot.h"
 
-namespace Rival { namespace GameInterface {
+namespace Rival {
 
-/**
- * Height of the in-game UI, in UI co-ordinates.
- */
-static constexpr int uiHeight = 144;
-
-/**
- * Y-position of the in-game UI, in UI co-ordinates.
- */
-static constexpr int uiPosY = RenderUtils::uiHeight - uiHeight;
-
-// UI element positions, in UI co-ordinates
-extern const Rect cursor;
-extern const Rect minimapLeftBorder;
-extern const Rect minimapTopBorder;
-extern const Rect minimapBottomBorder;
-extern const Rect mainPanel;
-extern const Rect hideInventoryOverlay;
-extern const Rect portrait;
-extern const glm::vec2 selectionName;
-extern const Rect statsPanel;
+class Label;
+class PlayerStore;
+class Resources;
+class SpriteView;
+class UIElement;
+struct PlayerContext;
 
 /**
- * A UI image with a position, that can be used to populate vertex position and texture co-ordinate buffers.
+ * The in-game UI.
  *
- * TODO: Remove this once the game is using the new UI system.
+ * This spans the bottom of the screen. At the original resolution (800x600) it matches the original game; on wider
+ * screens, it stretches horizontally to fill the space.
  */
-class UiImage
+class GameInterface
 {
 public:
-    /** Constructor for a UiImage that uses a TextureAtlas. */
-    UiImage(Rect pos, std::shared_ptr<const TextureAtlas> texAtlas, const std::string imageKey);
+    /** Height of the in-game UI, in UI co-ordinates. */
+    static constexpr int uiHeight = 144;
 
-    /** Constructor for a UiImage that uses a Spritesheet. */
-    UiImage(Rect pos, std::shared_ptr<const Spritesheet> spritesheet, int spriteIndex);
+    /** Size of a unit portrait, in UI co-ordinates. */
+    static constexpr int portraitWidth = 42;
+    static constexpr int portraitHeight = 45;
 
-    /** Constructor for a UiImage that renders an entire texture. */
-    UiImage(Rect pos);
+    GameInterface(const Resources& res, const PlayerStore& playerStore, const PlayerContext& playerContext);
 
-    void setSpriteIndex(int newSpriteIndex);
+    // Elements hold pointers into the UI tree
+    GameInterface(const GameInterface&) = delete;
+    GameInterface& operator=(const GameInterface&) = delete;
 
-    Rect getPos() const;
+    /** Refreshes the UI to reflect the current game state, then lays it out to fill the given UI size.
+     * If `waitingForPlayerNames` is not empty, a message is shown listing those players. */
+    void update(const glm::ivec2& uiSize, const std::vector<std::string>& waitingForPlayerNames);
 
-    void setPos(const Rect& newPos);
+    /** Lays out the UI to fill the given UI size, without otherwise changing it. */
+    void layout(const glm::ivec2& uiSize);
 
-    std::shared_ptr<const TextureAtlas> getTexAtlas() const
-    {
-        return texAtlas;
-    }
-
-    std::string getImageKey() const
-    {
-        return imageKey;
-    }
-
-    std::shared_ptr<const Spritesheet> getSpritesheet() const
-    {
-        return spritesheet;
-    }
-
-    int getSpriteIndex() const
-    {
-        return spriteIndex;
-    }
+    const UIRoot& getUIRoot() const;
 
 private:
-    Rect pos;
+    std::unique_ptr<UIElement> createMinimapPanel() const;
+    std::unique_ptr<UIElement> createMainPanel(bool isGreenskin);
+    std::unique_ptr<UIElement> createWaitingMessage();
+    void refreshWaitingMessage(const std::vector<std::string>& waitingForPlayerNames);
 
-    // TextureAtlas version
-    std::shared_ptr<const TextureAtlas> texAtlas;
-    std::string imageKey;
+    bool isInventoryVisible() const;
+    bool isPortraitVisible(int& outPortraitId) const;
+    bool isNameVisible(std::string& outName) const;
 
-    // Spritesheet version
-    std::shared_ptr<const Spritesheet> spritesheet;
-    int spriteIndex = 0;
+private:
+    // TMP: Portrait to show when multiple units are selected
+    static constexpr int multiSelectionPortraitId = 108;
+
+    const Resources& res;
+    const PlayerContext& playerContext;
+
+    UIRoot uiRoot;
+
+    // Elements that change during the game (owned by uiRoot)
+    UIElement* hideInventoryOverlay = nullptr;
+    SpriteView* portrait = nullptr;
+    Label* nameLabel = nullptr;
+    UIElement* waitingMessage = nullptr;
+    UIElement* waitingPlayerList = nullptr;
+
+    /** Players currently listed in the waiting message. */
+    std::vector<std::string> waitingForPlayerNames;
 };
 
-}}  // namespace Rival::GameInterface
+}  // namespace Rival

@@ -43,6 +43,11 @@ public:
     virtual void onMouseWheelEvent(const MouseWheelEvent&) {}
 
     /**
+     * Called when the window size has changed.
+     */
+    virtual void onWindowResized() {}
+
+    /**
      * Updates the logic based on the given delta (milliseconds).
      * Using an integer delta value keeps things deterministic across different systems.
      */

@@ -15,9 +15,10 @@
 
 namespace Rival {
 
-GLRenderer::GLRenderer(Window* window, const Input& input)
+GLRenderer::GLRenderer(Window* window, const Input& input, float uiScale)
     : window(window)
     , input(input)
+    , uiScale(uiScale)
 {
     initGLEW();
     initGL();
@@ -89,7 +90,7 @@ void GLRenderer::initCursorRenderer(const TextureStore& textureStore)
 {
     if (!cursorRenderer)
     {
-        cursorRenderer = std::make_unique<CursorRenderer>(textureStore, window, input);
+        cursorRenderer = std::make_unique<CursorRenderer>(textureStore, window, input, uiScale);
     }
 }
 
@@ -192,10 +193,11 @@ void GLRenderer::onEnterGame(GameState* game)
     const PlayerContext& playerContext = game->getPlayerContext();
 
     gameRenderer = std::make_unique<GameRenderer>(*game, window, world, *game, camera, viewport, res, playerContext);
+    initUiRenderer(res);
     initCursorRenderer(res);
 }
 
-void GLRenderer::renderGame(const FrameTiming& frameTiming)
+void GLRenderer::renderGame(const UIRoot& uiRoot, const FrameTiming& frameTiming)
 {
     if (!gameRenderer)
     {
@@ -203,9 +205,7 @@ void GLRenderer::renderGame(const FrameTiming& frameTiming)
     }
 
     gameRenderer->render(frameTiming);
-
-    // TODO: remove the lines below once the GameState is using the new UI system, since this is already called by
-    //   renderUi!
+    uiRenderer->render(uiRoot);
 
 #ifdef ENABLE_IMGUI
     renderImGui();

@@ -77,6 +77,11 @@ void MainMenuState::onMouseMoveEvent(const MouseMoveEvent& evt)
     uiRoot->sendMouseMoveEvent({ windowToUI(evt.position) });
 }
 
+void MainMenuState::onWindowResized()
+{
+    uiRoot->update(RenderUtils::getUISize(window->getAspectRatio()));
+}
+
 void MainMenuState::update(int /* delta */)
 {
     const glm::ivec2 uiSize = RenderUtils::getUISize(window->getAspectRatio());
