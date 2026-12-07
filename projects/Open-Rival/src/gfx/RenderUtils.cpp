@@ -1,6 +1,8 @@
 #include "gfx/RenderUtils.h"
 
 #include <glm/vec3.hpp>
+
+#include <cmath>  // std::lround, std::round
 #pragma warning(push)
 #pragma warning(disable : 4127)
 #include <glm/gtc/matrix_transform.hpp>
@@ -81,23 +83,15 @@ float getEntityZ(int x, int y)
 
 int getCanvasWidth(float cameraWidth)
 {
-    int canvasWidth = static_cast<int>(cameraToPx_X(cameraWidth));
-    // Round up to the nearest even number.
-    // This is crucial as this value gets divided by 2 when setting the
-    // projection matrix using `glm::ortho`. For an odd number, floating
-    // point errors could then cause a subtle difference between the
-    // viewport size and the canvas size, which could ultimately lead to
-    // seams between tiles.
-    // For an explanation of this little bitwise trick, see:
-    // https://stackoverflow.com/a/57106819/1624459
-    return canvasWidth + (canvasWidth & 1);
+    // At the default zoom level, this must match the viewport size *exactly*; otherwise, the canvas would be stretched
+    // when it is drawn to the screen, causing rows / columns of pixels to be duplicated or lost.
+    return static_cast<int>(std::lround(cameraToPx_X(cameraWidth)));
 }
 
 int getCanvasHeight(float cameraHeight)
 {
-    const int canvasHeight = static_cast<int>(cameraToPx_Y(cameraHeight));
     // See comments in `getCanvasWidth`.
-    return canvasHeight + (canvasHeight & 1);
+    return static_cast<int>(std::lround(cameraToPx_Y(cameraHeight)));
 }
 
 glm::ivec2 getUISize(double aspectRatio)
@@ -134,9 +128,16 @@ glm::mat4 createGameViewProjectionMatrix(const Camera& camera, int viewportWidth
     // The camera co-ordinates are in camera units, but our vertices are
     // positioned using pixels. Therefore we need to convert the camera
     // co-ordinates to pixels, too.
-    const glm::vec2& cameraPos = camera.getPosition();
-    const float cameraX = cameraToPx_X(cameraPos.x);
-    const float cameraY = cameraToPx_Y(cameraPos.y);
+    //
+    // For pixel-perfect rendering, the edges of the view must lie exactly
+    // on pixel boundaries, so we snap the top-left corner to a whole pixel
+    // and centre the view based on that. (The centre itself may lie halfway
+    // between 2 pixels if the viewport size is odd, but this is represented
+    // exactly by a float.)
+    const float left = std::round(cameraToPx_X(camera.getLeft()));
+    const float top = std::round(cameraToPx_Y(camera.getTop()));
+    const float cameraX = left + viewportWidth / 2.0f;
+    const float cameraY = top + viewportHeight / 2.0f;
     const glm::mat4 view = createViewMatrix(cameraX, cameraY);
 
     // The projection size must match the viewport size *exactly* in order

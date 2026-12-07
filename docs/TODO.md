@@ -14,7 +14,6 @@
 <!----------------------------------------------------------------------------->
 
 - Menu background becomes stretched when resized (should keep aspect ratio)
-- Game "wobbles" when window is resized
 
 <!----------------------------------------------------------------------------->
 ## Features

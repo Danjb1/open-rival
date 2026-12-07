@@ -1,5 +1,12 @@
+#include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <glm/vec4.hpp>
+
+#include <cmath>  // std::round
+
+#include "game/World.h"
+#include "gfx/Camera.h"
 #include "gfx/RenderUtils.h"
 
 using namespace Rival;
@@ -73,16 +80,40 @@ TEST_CASE("getEntityZ calculates the correct z-positions", "[render-utils]")
     REQUIRE(RenderUtils::getEntityZ(3, 1) == zStart - 1.5f);
 }
 
-TEST_CASE("getCanvasWidth always returns an even number", "[render-utils]")
+TEST_CASE("getCanvasWidth matches the viewport width exactly", "[render-utils]")
 {
-    REQUIRE(RenderUtils::getCanvasWidth(10.03124f) == 320);
-    REQUIRE(RenderUtils::getCanvasWidth(10.03125f) == 322);
+    // Odd sizes must not be rounded, otherwise the canvas gets stretched when drawn to the screen
+    REQUIRE(RenderUtils::getCanvasWidth(RenderUtils::pxToCamera_X(800.f)) == 800);
+    REQUIRE(RenderUtils::getCanvasWidth(RenderUtils::pxToCamera_X(801.f)) == 801);
+    REQUIRE(RenderUtils::getCanvasWidth(RenderUtils::pxToCamera_X(1917.f)) == 1917);
 }
 
-TEST_CASE("getCanvasHeight always returns an even number", "[render-utils]")
+TEST_CASE("getCanvasHeight matches the viewport height exactly", "[render-utils]")
 {
-    REQUIRE(RenderUtils::getCanvasHeight(10.03124f) == 320);
-    REQUIRE(RenderUtils::getCanvasHeight(10.03125f) == 322);
+    REQUIRE(RenderUtils::getCanvasHeight(RenderUtils::pxToCamera_Y(456.f)) == 456);
+    REQUIRE(RenderUtils::getCanvasHeight(RenderUtils::pxToCamera_Y(457.f)) == 457);
+    REQUIRE(RenderUtils::getCanvasHeight(RenderUtils::pxToCamera_Y(1033.f)) == 1033);
+}
+
+TEST_CASE("The game view's edges lie on pixel boundaries", "[render-utils]")
+{
+    // Map a point just inside the top-left pixel and one just inside the bottom-right pixel of an odd-sized viewport,
+    // with the camera at an arbitrary (sub-pixel) position. Both should land just inside the clip-space edges.
+    World world(100, 100, false);
+    Camera camera(0.f, 0.f, RenderUtils::pxToCamera_X(801.f), RenderUtils::pxToCamera_Y(457.f), world);
+    camera.centreOnPoint(20.0123f, 15.0456f);
+
+    const glm::mat4 viewProj = RenderUtils::createGameViewProjectionMatrix(camera, 801, 457);
+    const float left = std::round(RenderUtils::cameraToPx_X(camera.getLeft()));
+    const float top = std::round(RenderUtils::cameraToPx_Y(camera.getTop()));
+
+    const glm::vec4 topLeft = viewProj * glm::vec4(left, top, 0.f, 1.f);
+    const glm::vec4 bottomRight = viewProj * glm::vec4(left + 801.f, top + 457.f, 0.f, 1.f);
+
+    REQUIRE(topLeft.x == Catch::Approx(-1.f).margin(1e-5));
+    REQUIRE(topLeft.y == Catch::Approx(1.f).margin(1e-5));
+    REQUIRE(bottomRight.x == Catch::Approx(1.f).margin(1e-5));
+    REQUIRE(bottomRight.y == Catch::Approx(-1.f).margin(1e-5));
 }
 
 }  // namespace TestRenderUtils
