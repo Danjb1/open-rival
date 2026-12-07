@@ -164,6 +164,48 @@ bool FontShader::isValid() const
 }
 
 ///////////////////////////////////////////////////////////////////////////
+// GlowShader
+///////////////////////////////////////////////////////////////////////////
+
+GlowShader glowShader;
+
+void GlowShader::init()
+{
+    GLuint programId = createShader("res\\shaders\\font.vert", "res\\shaders\\glow.frag");
+
+    glowShader.programId = programId;
+    glowShader.vertexAttribLoc = glGetAttribLocation(programId, "in_vertex");
+    glowShader.texCoordAttribLoc = glGetAttribLocation(programId, "in_tex_coords");
+    glowShader.colorAttribLoc = glGetAttribLocation(programId, "in_color");
+    glowShader.viewProjMatrixUniformLoc = glGetUniformLocation(programId, "view_proj_matrix");
+    glowShader.texUnitUniformLoc = glGetUniformLocation(programId, "tex");
+    glowShader.glowRadiusUniformLoc = glGetUniformLocation(programId, "glow_radius");
+
+    if (!glowShader.isValid())
+    {
+        throw std::runtime_error("Failed to create GlowShader");
+    }
+}
+
+bool GlowShader::isValid() const
+{
+    // Validate program ID
+    if (programId == 0)
+    {
+        LOG_ERROR("Could not generate program ID\n");
+        return false;
+    }
+
+    // Validate vertex attributes / uniforms
+    return validateVertexAttribute(vertexAttribLoc, "in_vertex")              //
+            && validateVertexAttribute(texCoordAttribLoc, "in_tex_coords")    //
+            && validateVertexAttribute(colorAttribLoc, "in_color")            //
+            && validateUniform(viewProjMatrixUniformLoc, "view_proj_matrix")  //
+            && validateUniform(texUnitUniformLoc, "tex")                      //
+            && validateUniform(glowRadiusUniformLoc, "glow_radius");
+}
+
+///////////////////////////////////////////////////////////////////////////
 // TextureShader
 ///////////////////////////////////////////////////////////////////////////
 
@@ -246,6 +288,7 @@ void initializeShaders()
     IndexedTextureShader::init();
     WorldShader::init();
     FontShader::init();
+    GlowShader::init();
     TextureShader::init();
     BoxShader::init();
 }

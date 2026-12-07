@@ -128,6 +128,38 @@ public:
 extern FontShader fontShader;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+// GlowShader:
+// Renders a glow around the glyphs of a single-channel font texture, in a custom color.
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+class GlowShader : public Shader
+{
+public:
+    // Vertex shader uniform locations
+    GLint viewProjMatrixUniformLoc = -1;
+
+    // Vertex shader attribute locations
+    GLint vertexAttribLoc = -1;
+    GLint texCoordAttribLoc = -1;
+    GLint colorAttribLoc = -1;
+
+    // Fragment shader uniform locations
+    GLint texUnitUniformLoc = -1;
+    GLint glowRadiusUniformLoc = -1;
+
+    static void init();
+
+    bool isValid() const;
+
+    std::string getName() const override
+    {
+        return "GlowShader";
+    }
+};
+
+extern GlowShader glowShader;
+
+////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // TextureShader:
 // Renders a texture in 2D space (no depth).
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////

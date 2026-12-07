@@ -125,12 +125,12 @@ public:
     static const std::string supportedChars;
 
     /**
-     * Horizontal padding around each character in the font.
+     * Empty space around each character in the font texture, in texels.
      *
-     * There is no need for any vertical padding as the characters are all
-     * in a single row, so there is no danger of any texture bleeding.
+     * Effects that sample beyond a character's bounds (e.g. glow) must not reach further than this, otherwise they
+     * would pick up neighbouring characters.
      */
-    static constexpr int charPadding = 1;
+    static constexpr int charPadding = 8;
 
     /**
      * Font height to use when generating the texture.

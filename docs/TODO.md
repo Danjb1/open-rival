@@ -6,7 +6,6 @@
 
 - Create tileable panel image for widescreen UI
 - Create pressed image for button
-- Glow effect for labels when a button is pressed
 - Button hover states?
 
 <!----------------------------------------------------------------------------->
@@ -46,6 +45,7 @@
 
 ### HUD & Menus
 
+- Button labels should be embossed
 - Show resources in HUD
 - Show unit ID in HUD
 - Show unit stats in HUD

@@ -42,6 +42,11 @@ struct TextProperties
      */
     bool hasShadow = true;
 
+    /**
+     * Whether the text should have a glow. If so, the shadow is not drawn.
+     */
+    bool hasGlow = false;
+
     bool operator==(const TextProperties& other) const = default;
 };
 

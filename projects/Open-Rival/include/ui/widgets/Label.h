@@ -12,6 +12,9 @@ public:
     Label(const TextSpan& span, const TextProperties& properties);
 
     void setText(const TextSpan& span, const TextProperties& properties);
+
+    /** Turns the glow on or off, keeping the current text. */
+    void setGlow(bool hasGlow);
 };
 
 }  // namespace Rival

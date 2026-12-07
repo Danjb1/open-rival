@@ -194,6 +194,7 @@ std::shared_ptr<const Font> Font::loadFont(FT_Library ft, std::string filename, 
         imgWidth += charWidth + 2 * Font::charPadding;
         imgHeight = std::max(imgHeight, charHeight);
     }
+    imgHeight += 2 * Font::charPadding;
 
     Image fontBitmap = Image::createEmpty(imgWidth, imgHeight, 0);
     std::unordered_map<char, CharData> chars;
@@ -272,9 +273,9 @@ CharData Font::makeChar(FT_GlyphSlot& glyph, int x, int imgWidth, int imgHeight)
     int charHeight = glyph->bitmap.rows;
 
     float tx1 = static_cast<float>(x) / imgWidth;
-    float ty1 = 0;
+    float ty1 = static_cast<float>(Font::charPadding) / imgHeight;
     float tx2 = static_cast<float>(x + charWidth) / imgWidth;
-    float ty2 = static_cast<float>(charHeight) / imgHeight;
+    float ty2 = static_cast<float>(Font::charPadding + charHeight) / imgHeight;
     std::vector<float> texCoords = { tx1, ty1, tx2, ty2 };
 
     auto charSize = glm::ivec2(charWidth, charHeight);
@@ -295,7 +296,7 @@ void Font::copyCharImage(FT_GlyphSlot& glyph, Image& target, int x)
     int charWidth = glyph->bitmap.width;
     int charHeight = glyph->bitmap.rows;
     Image src = Image::createByMove(charWidth, charHeight, bitmapToVector(glyph->bitmap));
-    Image::copyImage(src, target, x, 0);
+    Image::copyImage(src, target, x, Font::charPadding);
 }
 
 /**

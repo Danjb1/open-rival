@@ -39,7 +39,7 @@ std::unique_ptr<UIRoot> MainMenuState::createUI()
     auto testButton = std::make_unique<Button>(buttonImage, buttonImage);
     testButton->setAnchor(Anchor::Centre);
     testButton->setOnClick([this]() { startGame(); });
-    testButton->setText({ "Start Game", TextRenderable::defaultColor }, { res.getFontRegular(), 1.35f });
+    testButton->setText({ "Start Game", TextRenderable::buttonLabelColor }, { res.getFontRegular(), 1.35f });
     localUiRoot->addChild(std::move(testButton));
 
     return localUiRoot;

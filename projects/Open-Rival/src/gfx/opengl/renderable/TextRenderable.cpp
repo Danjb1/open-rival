@@ -10,6 +10,11 @@ namespace Rival {
 
 const Color TextRenderable::defaultColor = Color::makeRgb(255, 221, 65);
 const Color TextRenderable::highlightColor = Color::makeRgb(255, 43, 40);
+const Color TextRenderable::buttonLabelColor = Color::makeRgb(228, 179, 81);
+const Color TextRenderable::buttonLabelColorGlowing = Color::makeRgb(252, 219, 84);
+const Color TextRenderable::buttonGlowColor = Color::makeRgb(255, 186, 0);
+
+static_assert(TextRenderable::glowRadius <= Font::charPadding, "Glow would bleed into neighbouring characters");
 
 TextRenderable::TextRenderable()
 {
@@ -65,6 +70,7 @@ TextRenderable::TextRenderable(TextRenderable&& other) noexcept
     , ibo(std::exchange(other.ibo, 0))
     , props(std::move(other.props))
     , numIndices(other.numIndices)
+    , numGlowIndices(other.numGlowIndices)
 {
 }
 
@@ -102,18 +108,27 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
     std::vector<GLfloat> colorData;
     std::vector<GLuint> indexData;
     int numCharsAdded = 0;
+    numGlowIndices = 0;
 
-    // Each layer is a full copy of the text; the shadow (if any) is drawn first so that it appears underneath
-    for (int layer = 0; layer < getNumLayers(); ++layer)
+    // The glow quads are enlarged to leave room for the glow around each glyph
+    const float texelWidth = 1.f / font.getTexture()->getWidth();
+    const float texelHeight = 1.f / font.getTexture()->getHeight();
+
+    // Each layer is a full copy of the text, drawn in order so that later layers appear on top
+    for (const Layer layer : getLayers())
     {
-        const bool isShadow = isShadowLayer(layer);
+        const bool isShadow = layer == Layer::Shadow;
+        const bool isGlow = layer == Layer::Glow;
         const float layerX = isShadow ? x + shadowOffsetX : x;
         const float layerY = isShadow ? y + shadowOffsetY : y;
+        const int expandTexels = isGlow ? glowRadius : 0;
+        const float expand = expandTexels * glyphScale;
         float penX = layerX;
 
         for (const TextSpan& span : spans)
         {
-            const Color color = isShadow ? Color::makeRgb(0, 0, 0) : span.color;
+            // TODO: make this const - extract all this to a function
+            const Color color = getTextColor(span, layer);
 
             for (char c : span.text)
             {
@@ -131,10 +146,10 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
                     continue;
                 }
 
-                const float x1 = penX + charData->bearing.x * glyphScale;
-                const float y1 = layerY - charData->bearing.y * glyphScale;
-                const float x2 = x1 + charData->size.x * glyphScale;
-                const float y2 = y1 + charData->size.y * glyphScale;
+                const float x1 = penX + charData->bearing.x * glyphScale - expand;
+                const float y1 = layerY - charData->bearing.y * glyphScale - expand;
+                const float x2 = penX + (charData->bearing.x + charData->size.x) * glyphScale + expand;
+                const float y2 = layerY + (charData->size.y - charData->bearing.y) * glyphScale + expand;
                 const float z = 0.f;
 
                 /* clang-format off */
@@ -146,10 +161,10 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
                 });
                 /* clang-format on */
 
-                const float tx1 = charData->txCoords[0];
-                const float ty1 = charData->txCoords[1];
-                const float tx2 = charData->txCoords[2];
-                const float ty2 = charData->txCoords[3];
+                const float tx1 = charData->txCoords[0] - expandTexels * texelWidth;
+                const float ty1 = charData->txCoords[1] - expandTexels * texelHeight;
+                const float tx2 = charData->txCoords[2] + expandTexels * texelWidth;
+                const float ty2 = charData->txCoords[3] + expandTexels * texelHeight;
 
                 /* clang-format off */
                 texCoordData.insert(texCoordData.end(), {
@@ -173,6 +188,11 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
                 ++numCharsAdded;
             }
         }
+
+        if (isGlow)
+        {
+            numGlowIndices = static_cast<int>(indexData.size());
+        }
     }
 
     numIndices = static_cast<int>(indexData.size());
@@ -193,29 +213,78 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, indexData.size() * sizeof(GLuint), indexData.data(), GL_DYNAMIC_DRAW);
 }
 
+void TextRenderable::drawGlow() const
+{
+    if (numGlowIndices == 0)
+    {
+        return;
+    }
+
+    bindTexture();
+    glDrawElements(GL_TRIANGLES, numGlowIndices, GL_UNSIGNED_INT, nullptr);
+}
+
 void TextRenderable::draw() const
 {
-    if (numIndices == 0)
+    const int numTextIndices = numIndices - numGlowIndices;
+    if (numTextIndices == 0)
     {
         // Nothing to draw (and we may not have a font yet)
         return;
     }
 
+    // Skip over the glow layer, which uses a different shader
+    bindTexture();
+    glDrawElements(GL_TRIANGLES,
+            numTextIndices,
+            GL_UNSIGNED_INT,
+            reinterpret_cast<const void*>(numGlowIndices * sizeof(GLuint)));
+}
+
+std::vector<TextRenderable::Layer> TextRenderable::getLayers() const
+{
+    std::vector<Layer> layers;
+    if (props.hasGlow)
+    {
+        layers.push_back(Layer::Glow);
+    }
+    else if (props.hasShadow)
+    {
+        // The glow replaces the shadow
+        layers.push_back(Layer::Shadow);
+    }
+    layers.push_back(Layer::Main);
+    return layers;
+}
+
+Color TextRenderable::getTextColor(const TextSpan& span, Layer layer) const
+{
+    if (layer == Layer::Shadow)
+    {
+        return Color::makeRgb(0, 0, 0);
+    }
+
+    if (layer == Layer::Glow)
+    {
+        // It's fine to hardcode this for now since glowing text is only used by buttons.
+        return buttonGlowColor;
+    }
+
+    if (props.hasGlow)
+    {
+        // This is not the glow layer, but the label changes color too when the text is glowing.
+        // It's fine to hardcode this for now since glowing text is only used by buttons.
+        return buttonLabelColorGlowing;
+    }
+
+    return span.color;
+}
+
+void TextRenderable::bindTexture() const
+{
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, props.font->getTexture()->getId());
-
     glBindVertexArray(vao);
-    glDrawElements(GL_TRIANGLES, numIndices, GL_UNSIGNED_INT, nullptr);
-}
-
-int TextRenderable::getNumLayers() const
-{
-    return props.hasShadow ? numLayersWithShadow : numLayersWithoutShadow;
-}
-
-bool TextRenderable::isShadowLayer(int layer) const
-{
-    return props.hasShadow && layer == shadowLayerIndex;
 }
 
 }  // namespace Rival

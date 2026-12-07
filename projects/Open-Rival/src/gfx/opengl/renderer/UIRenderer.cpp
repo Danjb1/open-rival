@@ -60,6 +60,11 @@ void UIRenderer::setUpShaders(const glm::ivec2& uiSize) const
     glUniformMatrix4fv(Shaders::fontShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
     glUniform1i(Shaders::fontShader.texUnitUniformLoc, 0);
 
+    glUseProgram(Shaders::glowShader.programId);
+    glUniformMatrix4fv(Shaders::glowShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
+    glUniform1i(Shaders::glowShader.texUnitUniformLoc, 0);
+    glUniform1i(Shaders::glowShader.glowRadiusUniformLoc, TextRenderable::glowRadius);
+
     // The palette is the only texture shared by all images
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, paletteTexture->getId());
@@ -212,6 +217,12 @@ void UIRenderer::renderText(const TextVisual& text, RenderData& entry, bool need
         const float x = static_cast<float>(entry.position.x);
         const float baselineY = entry.position.y + text.properties.font->getAscent(text.properties.scale);
         renderable.setText({ text.span }, text.properties, x, baselineY);
+    }
+
+    if (text.properties.hasGlow)
+    {
+        glUseProgram(Shaders::glowShader.programId);
+        renderable.drawGlow();
     }
 
     glUseProgram(Shaders::fontShader.programId);

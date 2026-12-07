@@ -618,6 +618,40 @@ SCENARIO("Buttons can show text", "[ui]")
             }
         }
 
+        WHEN("the button is pressed")
+        {
+            root.sendMouseButtonEvent({ MouseButton::Left, { 5, 5 }, true });
+            const auto getLabelText = [&]() {
+                return std::get<TextVisual>(*button->getAllChildren().front()->getVisual());
+            };
+
+            THEN("the text glows")
+            {
+                REQUIRE(getLabelText().properties.hasGlow);
+            }
+
+            AND_WHEN("the text is changed")
+            {
+                button->setText({ "agag", Color::makeRgb(0, 0, 0) }, properties);
+
+                THEN("the new text glows too")
+                {
+                    REQUIRE(getLabelText().span.text == "agag");
+                    REQUIRE(getLabelText().properties.hasGlow);
+                }
+            }
+
+            AND_WHEN("the button is released")
+            {
+                root.sendMouseButtonEvent({ MouseButton::Left, { 5, 5 }, false });
+
+                THEN("the text stops glowing")
+                {
+                    REQUIRE(!getLabelText().properties.hasGlow);
+                }
+            }
+        }
+
         WHEN("the text is changed")
         {
             button->setText({ "agag", Color::makeRgb(0, 0, 0) }, properties);

@@ -33,16 +33,43 @@ public:
      * (x, y) is the start of the text's baseline. Any unsupported characters are skipped. */
     void setText(const std::vector<TextSpan>& spans, const TextProperties& newProps, float x, float y);
 
+    /** Binds the font texture and draws the glow (if any) for the text most recently passed to setText.
+     * This should be drawn using the GlowShader, before calling draw(). */
+    void drawGlow() const;
+
     /** Binds the font texture and draws the text most recently passed to setText. */
     void draw() const;
 
 public:
+    /** Default color of in-game messages. */
     static const Color defaultColor;
+
+    /** Default color of highlighted text in in-game messages. */
     static const Color highlightColor;
 
+    /** Color of button labels. */
+    static const Color buttonLabelColor;
+
+    /** Color of button labels, while the button is glowing. */
+    static const Color buttonLabelColorGlowing;
+
+    /** Color of the glow applied to pressed button labels. */
+    static const Color buttonGlowColor;
+
+    /** How far the glow extends from the text, in font texels. */
+    static constexpr int glowRadius = 8;
+
 private:
-    int getNumLayers() const;
-    bool isShadowLayer(int layer) const;
+    enum class Layer
+    {
+        Glow,
+        Shadow,
+        Main
+    };
+
+    std::vector<Layer> getLayers() const;
+    Color getTextColor(const TextSpan& span, Layer layer) const;
+    void bindTexture() const;
 
 private:
     static constexpr int numVertexDimensions = 3;    // x, y, z
@@ -57,9 +84,6 @@ private:
      */
     static constexpr int numIndicesPerChar = 6;
 
-    static constexpr int numLayersWithoutShadow = 1;
-    static constexpr int numLayersWithShadow = 2;
-    static constexpr int shadowLayerIndex = 0;
     static constexpr float shadowOffsetX = 0.f;
     static constexpr float shadowOffsetY = 1.f;
 
@@ -74,6 +98,9 @@ private:
 
     /** Number of indices uploaded by the last call to setText. */
     int numIndices = 0;
+
+    /** Number of indices (at the start of the index buffer) that belong to the glow layer. */
+    int numGlowIndices = 0;
 };
 
 }  // namespace Rival

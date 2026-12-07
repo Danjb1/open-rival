@@ -18,13 +18,16 @@ void Button::setOnClick(std::function<void()> callback)
 
 void Button::setText(const TextSpan& span, const TextProperties& properties)
 {
+    TextProperties labelProperties = properties;
+    labelProperties.hasGlow = isPressed;
+
     if (label)
     {
-        label->setText(span, properties);
+        label->setText(span, labelProperties);
         return;
     }
 
-    auto newLabel = std::make_unique<Label>(span, properties);
+    auto newLabel = std::make_unique<Label>(span, labelProperties);
     newLabel->setAnchor(Anchor::Centre);
     label = newLabel.get();
     addChild(std::move(newLabel));
@@ -33,7 +36,7 @@ void Button::setText(const TextSpan& span, const TextProperties& properties)
 void Button::onMouseExit()
 {
     // Moving off the button cancels the press
-    setVisual(normalVisual);
+    setPressed(false);
 }
 
 bool Button::onMouseMoveEvent(const MouseMoveEvent&)
@@ -50,11 +53,11 @@ bool Button::onMouseButtonEvent(const MouseButtonEvent& evt)
 
     if (evt.isPress)
     {
-        setVisual(pressedVisual);
+        setPressed(true);
         return true;
     }
 
-    setVisual(normalVisual);
+    setPressed(false);
 
     // TODO: Only click if the press also started on this button
     if (onClick)
@@ -63,6 +66,17 @@ bool Button::onMouseButtonEvent(const MouseButtonEvent& evt)
     }
 
     return true;
+}
+
+void Button::setPressed(bool newIsPressed)
+{
+    isPressed = newIsPressed;
+    setVisual(isPressed ? pressedVisual : normalVisual);
+
+    if (label)
+    {
+        label->setGlow(isPressed);
+    }
 }
 
 }  // namespace Rival
