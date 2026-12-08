@@ -1,12 +1,10 @@
 atlas
-img_ui_1057.tga
 img_ui_1058.tga
 img_ui_1059.tga
 img_ui_1060.tga
 img_ui_1061.tga
 img_ui_1062.tga
 img_ui_1063.tga
-img_ui_1064.tga
 img_ui_1065.tga
 img_ui_1066.tga
 img_ui_1067.tga
@@ -65,6 +63,11 @@ img_ui_1119.tga
 img_ui_1120.tga
 img_ui_1121.tga
 img_ui_1122.tga
-img_ui_1123.tga
-img_ui_1130.tga
 img_ui_1136.tga
+ui_panel.tga
+ui_panel_greenskin.tga
+ui_panel_inventory.tga
+ui_panel_greenskin_inventory.tga
+status_bar.tga
+status_bar_greenskin.tga
+resources_overlay.tga

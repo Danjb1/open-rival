@@ -9,6 +9,8 @@ class ImageView : public UIElement
 {
 public:
     explicit ImageView(const ImageVisual& image);
+
+    void setImage(const ImageVisual& image);
 };
 
 }  // namespace Rival

@@ -23,15 +23,14 @@ namespace Rival {
 GameInterface::GameInterface(const Resources& res, const PlayerStore& playerStore, const PlayerContext& playerContext)
     : res(res)
     , playerContext(playerContext)
+    , isGreenskin(playerStore.getLocalPlayerState().getRace() == Race::Greenskin)
 {
-    const bool isGreenskin = playerStore.getLocalPlayerState().getRace() == Race::Greenskin;
-
     auto bar = std::make_unique<FlatContainer>(FlatDirection::Horizontal);
     bar->setAnchor(Anchor::Bottom);
     bar->setResizeMode(ResizeMode::Stretch, ResizeMode::Fixed);
 
     bar->addChild(createMinimapPanel());
-    bar->addChild(createMainPanel(isGreenskin));
+    bar->addChild(createMainPanel());
 
     // On wider screens, fill the gap between the main panel and the stats panel.
     // TODO: Find some suitable artwork for this.
@@ -65,23 +64,25 @@ std::unique_ptr<UIElement> GameInterface::createMinimapPanel() const
     return panel;
 }
 
-std::unique_ptr<UIElement> GameInterface::createMainPanel(bool isGreenskin)
+std::unique_ptr<UIElement> GameInterface::createMainPanel()
 {
-    auto panel = std::make_unique<ImageView>(
-            ImageVisual { res.getUiTextureAtlas(), isGreenskin ? "img_ui_1123.tga" : "img_ui_1057.tga" });
+    auto container = std::make_unique<FlatContainer>(FlatDirection::Vertical);
 
-    auto overlay = std::make_unique<ImageView>(
-            ImageVisual { res.getUiTextureAtlas(), isGreenskin ? "img_ui_1130.tga" : "img_ui_1064.tga" });
-    overlay->setOffset({ 31, 74 });
-    hideInventoryOverlay = overlay.get();
-    panel->addChild(std::move(overlay));
+    auto panelOwner = std::make_unique<ImageView>(getPanelImage(false));
+    mainPanel = panelOwner.get();
+
+    auto resourcesOverlay =
+            std::make_unique<ImageView>(ImageVisual { res.getUiTextureAtlas(), "resources_overlay.tga" });
+    resourcesOverlay->setAnchor(Anchor::BottomRight);
+    resourcesOverlay->setOffset({ -1, 0 });
+    mainPanel->addChild(std::move(resourcesOverlay));
 
     // Portraits use color 0 for their background, so must be drawn without transparency
     const glm::ivec2 portraitPos { 240, 3 };
     auto portraitOwner = std::make_unique<SpriteView>(SpriteVisual { res.getPortraitSpritesheet(), 0, false });
     portraitOwner->setOffset(portraitPos);
     portrait = portraitOwner.get();
-    panel->addChild(std::move(portraitOwner));
+    mainPanel->addChild(std::move(portraitOwner));
 
     // The name's baseline sits a fixed distance below the top of the portrait
     const TextProperties nameProperties { res.getFontSmall() };
@@ -90,9 +91,24 @@ std::unique_ptr<UIElement> GameInterface::createMainPanel(bool isGreenskin)
     auto nameOwner = std::make_unique<Label>(TextSpan { "", TextRenderable::defaultColor }, nameProperties);
     nameOwner->setOffset({ portraitPos.x + portraitWidth, nameBaselineY - nameAscent });
     nameLabel = nameOwner.get();
-    panel->addChild(std::move(nameOwner));
+    mainPanel->addChild(std::move(nameOwner));
 
-    return panel;
+    auto statusBar = std::make_unique<ImageView>(
+            ImageVisual { res.getUiTextureAtlas(), isGreenskin ? "status_bar_greenskin.tga" : "status_bar.tga" });
+
+    container->addChild(std::move(panelOwner));
+    container->addChild(std::move(statusBar));
+    return container;
+}
+
+ImageVisual GameInterface::getPanelImage(bool showInventory) const
+{
+    if (isGreenskin)
+    {
+        return { res.getUiTextureAtlas(),
+            showInventory ? "ui_panel_greenskin_inventory.tga" : "ui_panel_greenskin.tga" };
+    }
+    return { res.getUiTextureAtlas(), showInventory ? "ui_panel_inventory.tga" : "ui_panel.tga" };
 }
 
 std::unique_ptr<UIElement> GameInterface::createWaitingMessage()
@@ -110,8 +126,8 @@ std::unique_ptr<UIElement> GameInterface::createWaitingMessage()
     message->setVisible(false);
     waitingMessage = message.get();
 
-    message->addChild(std::make_unique<Label>(
-            TextSpan { "Waiting for players:", TextRenderable::defaultColor }, textProperties));
+    message->addChild(
+            std::make_unique<Label>(TextSpan { "Waiting for players:", TextRenderable::defaultColor }, textProperties));
 
     auto playerList = std::make_unique<FlatContainer>(FlatDirection::Vertical, std::max(0, rowHeight - lineHeight));
     playerList->setOffset({ indent, rowHeight });
@@ -148,8 +164,8 @@ void GameInterface::update(const glm::ivec2& uiSize, const std::vector<std::stri
 {
     refreshWaitingMessage(newWaitingForPlayerNames);
 
-    // It's counter-intuitive, but to show the inventory we *hide* the overlay
-    hideInventoryOverlay->setVisible(!isInventoryVisible());
+    ImageVisual panelImage = getPanelImage(isInventoryVisible());
+    mainPanel->setImage(panelImage);
 
     int portraitId = -1;
     const bool portraitVisible = isPortraitVisible(portraitId);

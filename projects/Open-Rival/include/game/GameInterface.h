@@ -10,6 +10,7 @@
 
 namespace Rival {
 
+class ImageView;
 class Label;
 class PlayerStore;
 class Resources;
@@ -50,7 +51,8 @@ public:
 
 private:
     std::unique_ptr<UIElement> createMinimapPanel() const;
-    std::unique_ptr<UIElement> createMainPanel(bool isGreenskin);
+    std::unique_ptr<UIElement> createMainPanel();
+    ImageVisual getPanelImage(bool showInventory) const;
     std::unique_ptr<UIElement> createWaitingMessage();
     void refreshWaitingMessage(const std::vector<std::string>& waitingForPlayerNames);
 
@@ -64,11 +66,12 @@ private:
 
     const Resources& res;
     const PlayerContext& playerContext;
+    const bool isGreenskin;
 
     UIRoot uiRoot;
 
     // Elements that change during the game (owned by uiRoot)
-    UIElement* hideInventoryOverlay = nullptr;
+    ImageView* mainPanel = nullptr;
     SpriteView* portrait = nullptr;
     Label* nameLabel = nullptr;
     UIElement* waitingMessage = nullptr;

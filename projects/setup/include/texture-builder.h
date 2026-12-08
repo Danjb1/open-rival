@@ -82,6 +82,10 @@ private:
  * Each subsequent line is the filename of an image to include. */
 void buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir);
 
+/** Builds a texture from a single definition file (see buildTextures for the format).
+ * Throws a std::runtime_error on failure. */
+void buildTexture(const fs::path& definitionFile, const std::string& imageDir, const std::string& outputDir);
+
 const Palette::Palette& getPaletteByName(const std::string& name);
 
 std::vector<NamedImage> readDefinitionFile(const std::string& imageDir,

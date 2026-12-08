@@ -16,6 +16,12 @@ This will output textures to a `textures` directory.
 texture-builder.exe DEFINITIONS_DIR
 ```
 
+To build a single texture, pass a definition file instead of a directory:
+
+```
+texture-builder.exe DEFINITION_FILE
+```
+
 ## :page_with_curl: Definition Files
 
 A definition file specifies the mode of operation (`spritesheet` or `atlas`), and a list of sprites to combine.

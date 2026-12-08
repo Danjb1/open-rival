@@ -467,6 +467,29 @@ void createSpritesheetTexture(const std::string& outputDir,
     writeImage(texture, palette, filename);
 }
 
+void buildTexture(const fs::path& definitionFile, const std::string& imageDir, const std::string& outputDir)
+{
+    std::cout << "Processing: " << definitionFile.filename() << "\n";
+
+    // Read images
+    bool atlasMode = false;
+    int padding = 0;
+    std::string paletteName;
+    std::vector<NamedImage> images = readDefinitionFile(
+            imageDir, definitionFile, /* out */ atlasMode, /* out */ padding, /* out */ paletteName);
+
+    // Create texture
+    if (atlasMode)
+    {
+        createTextureAtlas(outputDir, definitionFile.filename(), images, paletteName);
+    }
+    else
+    {
+        createSpritesheetTexture(
+                outputDir, definitionFile.filename(), images, getPaletteByName(paletteName), padding);
+    }
+}
+
 void buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir)
 {
     // For each definition file in the given directory...
@@ -480,24 +503,7 @@ void buildTextures(const std::string& definitionsDir, const std::string& imageDi
         const fs::path path = entry.path();
         try
         {
-            std::cout << "Processing: " << path.filename() << "\n";
-
-            // Read images
-            bool atlasMode = false;
-            int padding = 0;
-            std::string paletteName;
-            std::vector<NamedImage> images =
-                    readDefinitionFile(imageDir, path, /* out */ atlasMode, /* out */ padding, /* out */ paletteName);
-
-            // Create texture
-            if (atlasMode)
-            {
-                createTextureAtlas(outputDir, path.filename(), images, paletteName);
-            }
-            else
-            {
-                createSpritesheetTexture(outputDir, path.filename(), images, getPaletteByName(paletteName), padding);
-            }
+            buildTexture(path, imageDir, outputDir);
         }
         catch (const std::runtime_error& e)
         {

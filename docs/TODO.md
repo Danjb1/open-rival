@@ -1,12 +1,12 @@
 ﻿# To Do
 
 <!----------------------------------------------------------------------------->
-## UI
+## Widescren UI
 <!----------------------------------------------------------------------------->
 
-- Create tileable panel image for widescreen UI
-- Create pressed image for button
-- Button hover states?
+- Status bar needs to stretch to fill the bottom of the screen
+- Need some tileable artwork to fill the gaps
+- Resource indicators should be all the way to the right
 
 <!----------------------------------------------------------------------------->
 ## Bugs
@@ -45,6 +45,7 @@
 
 ### HUD & Menus
 
+- Create pressed image for button
 - Button labels should be embossed
 - Show resources in HUD
 - Show unit ID in HUD
