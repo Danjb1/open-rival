@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>  // std::size_t
+#include <functional>
 #include <optional>
 #include <ostream>
 #include <string>
@@ -178,6 +179,14 @@ int getLogicalDistance(const MapNode& a, const MapNode& b);
  * The result may lie outside the map.
  */
 MapNode moveInDirection(const MapNode& src, Facing dir, int numMoves);
+
+/**
+ * Calls the given function for every tile within the given logical distance (see `getLogicalDistance`) of a tile.
+ *
+ * Tiles outside the map are skipped.
+ */
+void forEachTileInRadius(
+        const MapNode& centre, int radius, const MapBounds& area, const std::function<void(const MapNode&)>& func);
 
 }  // namespace MapUtils
 }  // namespace Rival

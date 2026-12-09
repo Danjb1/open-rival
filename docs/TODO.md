@@ -1,14 +1,6 @@
 ﻿# To Do
 
 <!----------------------------------------------------------------------------->
-## Widescren UI
-<!----------------------------------------------------------------------------->
-
-- Status bar needs to stretch to fill the bottom of the screen
-- Need some tileable artwork to fill the gaps
-- Resource indicators should be all the way to the right
-
-<!----------------------------------------------------------------------------->
 ## Bugs
 <!----------------------------------------------------------------------------->
 
@@ -45,6 +37,10 @@
 
 ### HUD & Menus
 
+- Widescreen UI
+    - Status bar needs to stretch to fill the bottom of the screen
+    - Need some tileable artwork to fill the gaps
+    - Resource indicators should be all the way to the right
 - Create pressed image for button
 - Button labels should be embossed
 - Show resources in HUD

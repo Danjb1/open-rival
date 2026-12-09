@@ -1,5 +1,8 @@
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
+#include <vector>
+
 #include "game/MapUtils.h"
 
 using namespace Rival;
@@ -341,6 +344,95 @@ TEST_CASE("getTileDistance should return the correct distance between 2 tiles", 
     SECTION("tiles are in the same row but not directly horizontal (upper -> lower)")
     {
         REQUIRE(MapUtils::getTileDistance(node3, node5) == 5);
+    }
+}
+
+class TestBounds : public MapBounds
+{
+public:
+    TestBounds(int width, int height)
+        : width(width)
+        , height(height)
+    {
+    }
+
+    int getWidth() const override
+    {
+        return width;
+    }
+
+    int getHeight() const override
+    {
+        return height;
+    }
+
+private:
+    int width;
+    int height;
+};
+
+std::vector<MapNode> getTilesInRadius(const MapNode& centre, int radius, const MapBounds& area)
+{
+    std::vector<MapNode> tiles;
+    MapUtils::forEachTileInRadius(centre, radius, area, [&](const MapNode& node) { tiles.push_back(node); });
+    return tiles;
+}
+
+bool contains(const std::vector<MapNode>& tiles, const MapNode& node)
+{
+    return std::find(tiles.cbegin(), tiles.cend(), node) != tiles.cend();
+}
+
+TEST_CASE("forEachTileInRadius should visit exactly the tiles within the logical distance", "[map-utils]")
+{
+    const TestBounds area(20, 20);
+
+    for (const MapNode centre : { MapNode { 10, 10 }, MapNode { 11, 10 } })
+    {
+        for (int radius = 0; radius <= 4; ++radius)
+        {
+            const std::vector<MapNode> tiles = getTilesInRadius(centre, radius, area);
+            std::size_t numTilesInRange = 0;
+
+            for (int y = 0; y < area.getHeight(); ++y)
+            {
+                for (int x = 0; x < area.getWidth(); ++x)
+                {
+                    const MapNode node = { x, y };
+                    const bool inRange = MapUtils::getLogicalDistance(centre, node) <= radius;
+                    REQUIRE(contains(tiles, node) == inRange);
+                    if (inRange)
+                    {
+                        ++numTilesInRange;
+                    }
+                }
+            }
+
+            // No tile should be visited twice
+            REQUIRE(tiles.size() == numTilesInRange);
+        }
+    }
+}
+
+TEST_CASE("forEachTileInRadius should skip tiles outside the map", "[map-utils]")
+{
+    const TestBounds area(5, 5);
+
+    SECTION("near the top-left corner")
+    {
+        const std::vector<MapNode> tiles = getTilesInRadius({ 0, 0 }, 2, area);
+        REQUIRE(tiles.size() == 5);
+        REQUIRE(contains(tiles, { 0, 0 }));
+        REQUIRE(contains(tiles, { 0, 1 }));
+        REQUIRE(contains(tiles, { 1, 0 }));
+        REQUIRE(contains(tiles, { 2, 0 }));
+        REQUIRE(contains(tiles, { 2, 1 }));
+    }
+
+    SECTION("radius covering the whole map")
+    {
+        const std::vector<MapNode> tiles = getTilesInRadius({ 2, 2 }, 20, area);
+        REQUIRE(tiles.size() == 25);
     }
 }
 

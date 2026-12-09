@@ -13,6 +13,7 @@ World::World(int width, int height, bool wilderness)
     : tiles(std::vector<Tile>(width * height, Tile(TileType::Grass, 0, 0)))
     , passabilityMap(width, height, TilePassability::Clear)
     , wilderness(wilderness)
+    , fogOfWar(PlayerStore::maxPlayers, FogOfWar(width, height))
     , nextId(0)
     , spatialIndex(width, height)
 {
@@ -24,6 +25,7 @@ World::World(int width, int height, bool wilderness, std::vector<Tile> tiles)
     // NOTE: This relies on `tiles` being initialized first
     , passabilityMap(width, height, createPassability(width, height))
     , wilderness(wilderness)
+    , fogOfWar(PlayerStore::maxPlayers, FogOfWar(width, height))
     , nextId(0)
     , spatialIndex(width, height)
 {

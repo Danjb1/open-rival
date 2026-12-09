@@ -60,6 +60,7 @@ set(OPEN_RIVAL_SOURCES
     src/game/AttackUtils.cpp
     src/game/BuildingDef.cpp
     src/game/EffectDef.cpp
+    src/game/FogOfWar.cpp
     src/game/GameInterface.cpp
     src/game/GameState.cpp
     src/game/GameStateDebugMenu.cpp
@@ -224,6 +225,7 @@ set(OPEN_RIVAL_HEADERS
     include/game/BuildingDef.h
     include/game/BuildingType.h
     include/game/EffectDef.h
+    include/game/FogOfWar.h
     include/game/GameInterface.h
     include/game/GameState.h
     include/game/InventoryComponent.h

@@ -5,8 +5,10 @@
 #include <vector>
 
 #include "entity/Entity.h"
+#include "game/FogOfWar.h"
 #include "game/MapUtils.h"
 #include "game/PassabilityMap.h"
+#include "game/PlayerState.h"
 #include "game/SpatialIndex.h"
 #include "game/Tile.h"
 #include "utils/EntityUtils.h"
@@ -167,6 +169,18 @@ public:
         return &passabilityMap;
     }
 
+    /** Gets the fog of war of the given player (mutable version). */
+    FogOfWar& getMutableFogOfWar(int playerId)
+    {
+        return fogOfWar.at(playerId);
+    }
+
+    /** Gets the fog of war of the given player (read-only version). */
+    const FogOfWar& getFogOfWar(int playerId) const
+    {
+        return fogOfWar.at(playerId);
+    }
+
 private:
     SharedEntityList getEntitiesFromIds(const std::vector<int>& entityIds) const;
     SharedMutableEntityList getMutableEntitiesFromIds(const std::vector<int>& entityIds) const;
@@ -188,6 +202,9 @@ private:
     std::vector<Tile> tiles;
     PassabilityMap passabilityMap;
     bool wilderness;
+
+    /** Fog of war of each player, indexed by player ID. */
+    std::vector<FogOfWar> fogOfWar;
 
     int nextId;
     std::vector<PendingEntity> pendingEntities;
