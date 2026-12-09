@@ -36,7 +36,7 @@ GameRenderer::GameRenderer(const GameState& game,
     , viewport(viewport)
     , res(res)
     , playerContext(playerContext)
-    , gameFbo(framebufferWidth, framebufferHeight, true)
+    , gameFbo(RenderUtils::framebufferWidthPx, RenderUtils::framebufferHeightPx, true)
     , gameFboRenderer(gameFbo)
     , tileRenderer(res.getTileSpritesheet(world.isWilderness()), res.getPalette())
     , mapBorderRenderer(playerStore.getLocalPlayerState().getRace(),

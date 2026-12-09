@@ -159,4 +159,48 @@ SCENARIO("Camera should be the correct size", "[camera]")
     }
 }
 
+SCENARIO("Camera should not see beyond the edge of the map", "[camera]")
+{
+    GIVEN("A camera that is nearly as wide as the map")
+    {
+        World world(50, 50, false);
+        Camera camera(25.0f, 25.0f, 40.0f, 40.0f / aspectRatio, world);
+
+        WHEN("zooming out as far as possible")
+        {
+            camera.applyZoom(-100.f);
+
+            THEN("the camera is no wider than the map")
+            {
+                REQUIRE(camera.getLeft() == Catch::Approx(0.0f));
+                REQUIRE(camera.getRight() == Catch::Approx(51.0f));
+            }
+        }
+
+        WHEN("the window becomes wider than the map")
+        {
+            camera.setDefaultSize(102.0f, 102.0f / aspectRatio);
+
+            THEN("the camera zooms in to fill the window")
+            {
+                REQUIRE(camera.getZoom() == Catch::Approx(2.0f));
+                REQUIRE(camera.getLeft() == Catch::Approx(0.0f));
+                REQUIRE(camera.getRight() == Catch::Approx(51.0f));
+            }
+        }
+
+        WHEN("the window becomes much wider than the map")
+        {
+            camera.setDefaultSize(204.0f, 204.0f / aspectRatio);
+
+            THEN("the camera zooms in beyond the usual limit to fill the window")
+            {
+                REQUIRE(camera.getZoom() == Catch::Approx(4.0f));
+                REQUIRE(camera.getLeft() == Catch::Approx(0.0f));
+                REQUIRE(camera.getRight() == Catch::Approx(51.0f));
+            }
+        }
+    }
+}
+
 }  // namespace TestCamera

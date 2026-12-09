@@ -4,7 +4,6 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Zooming out until the whole map is visible is janky
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->

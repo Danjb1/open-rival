@@ -50,12 +50,6 @@ private:
     void renderDragSelect();
 
 private:
-    // Framebuffer size, in pixels.
-    // This is our canvas; we can never render more pixels than this.
-    // We divide by 2 because our tiles overlap (see RenderUtils).
-    static constexpr int framebufferWidth = RenderUtils::tileWidthPx * RenderUtils::maxTilesX / 2;
-    static constexpr int framebufferHeight = RenderUtils::tileHeightPx * RenderUtils::maxTilesY / 2;
-
     const GameState& game;
     const Window* window;
     const World& world;

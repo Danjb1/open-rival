@@ -56,6 +56,12 @@ static constexpr int uiHeight = 600;
 static constexpr int maxTilesX = 210;
 static constexpr int maxTilesY = 134;
 
+// Size of the game framebuffer, in pixels.
+// This is our canvas; we can never render more pixels than this.
+// We divide by 2 because our tiles overlap (see RenderUtils).
+static constexpr int framebufferWidthPx = tileWidthPx * maxTilesX / 2;
+static constexpr int framebufferHeightPx = tileHeightPx * maxTilesY / 2;
+
 // Camera z-position.
 // Our camera points along positive z.
 static constexpr float cameraZ = -1.0f;

@@ -85,6 +85,14 @@ private:
     // than 1 tile height due to their zigzagging y-positioning.
     static constexpr float bottomEdgePadding = tileHeight / 2.0f;
 
+    /** Gets the width of the map, in camera units. */
+    float getMapWidth() const;
+
+    /** Gets the height of the map, in camera units. */
+    float getMapHeight() const;
+
+    float clampZoom(float desiredZoom) const;
+
     // The camera position, in camera units.
     glm::vec2 position { 0.f, 0.f };
 
