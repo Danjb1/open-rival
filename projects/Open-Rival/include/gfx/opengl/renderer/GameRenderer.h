@@ -6,6 +6,7 @@
 #include "gfx/opengl/renderer/DragSelectRenderer.h"
 #include "gfx/opengl/renderer/EntityOverlayRenderer.h"
 #include "gfx/opengl/renderer/EntityRenderer.h"
+#include "gfx/opengl/renderer/FogRenderer.h"
 #include "gfx/opengl/renderer/FramebufferRenderer.h"
 #include "gfx/opengl/renderer/MapBorderRenderer.h"
 #include "gfx/opengl/renderer/TileRenderer.h"
@@ -78,6 +79,7 @@ private:
     FramebufferRenderer gameFboRenderer;
     TileRenderer tileRenderer;
     MapBorderRenderer mapBorderRenderer;
+    FogRenderer fogRenderer;
     DragSelectRenderer dragSelectRenderer;
 };
 

@@ -70,6 +70,13 @@ void GameState::buildImGui()
                 }
             }
 
+            // Fog of war
+            if (ImGui::CollapsingHeader("Fog of War", ImGuiTreeNodeFlags_DefaultOpen))
+            {
+                ImGui::Checkbox("Black layer", &blackLayerEnabled);
+                ImGui::Checkbox("Fog layer", &fogLayerEnabled);
+            }
+
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

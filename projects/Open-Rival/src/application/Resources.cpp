@@ -30,6 +30,11 @@ std::shared_ptr<const Spritesheet> Resources::getTileSpritesheet(bool wilderness
     return wilderness ? tileSpritesheets.at(1) : tileSpritesheets.at(0);
 }
 
+std::shared_ptr<const Spritesheet> Resources::getFogSpritesheet() const
+{
+    return tileSpritesheets.at(2);
+}
+
 std::shared_ptr<const Spritesheet> Resources::getUnitSpritesheet(UnitType unitType) const
 {
     return unitSpritesheets.at(unitType);

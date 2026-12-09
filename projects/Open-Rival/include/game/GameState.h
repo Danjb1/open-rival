@@ -101,6 +101,16 @@ public:
     const Rect& getViewport() const;
     const PlayerContext& getPlayerContext() const;
 
+    bool isBlackLayerEnabled() const
+    {
+        return blackLayerEnabled;
+    }
+
+    bool isFogLayerEnabled() const
+    {
+        return fogLayerEnabled;
+    }
+
 private:
     void updateGame(int delta);
     Rect calculateViewport() const;
@@ -171,6 +181,12 @@ private:
 
     /** Flag set to true when waiting for network player input. */
     bool bIsWaitingForPlayers = false;
+
+    /** Whether unexplored tiles are hidden. */
+    bool blackLayerEnabled = true;
+
+    /** Whether tiles outside the local player's current sight are fogged. */
+    bool fogLayerEnabled = true;
 };
 
 }  // namespace Rival

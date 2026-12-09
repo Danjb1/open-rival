@@ -44,6 +44,7 @@ GameRenderer::GameRenderer(const GameState& game,
               world.getHeight(),
               res.getMapBorderSpritesheet(),
               res.getPalette())
+    , fogRenderer(res.getFogSpritesheet(), res.getPalette(), playerStore)
     , entityRenderer(res, playerContext, playerStore)
     , entityOverlayRenderer(res, playerContext)
     , dragSelectRenderer(playerContext)
@@ -110,11 +111,17 @@ void GameRenderer::renderGame(int viewportWidth, int viewportHeight, const Frame
     // Render Tiles
     tileRenderer.render(frameTiming.timeSinceLastRender, camera, world.getTiles(), world.getWidth(), world.getHeight());
 
-    // Render Map Borders
-    mapBorderRenderer.render();
-
     // Render Entities
     entityRenderer.render(camera, world, frameTiming.timeSinceLastUpdate);
+
+    // Render Fog of War.
+    // This covers everything rendered so far, so we can skip depth testing.
+    glDisable(GL_DEPTH_TEST);
+    fogRenderer.render(camera, world, game.isBlackLayerEnabled(), game.isFogLayerEnabled());
+    glEnable(GL_DEPTH_TEST);
+
+    // Render Map Borders (after the fog, so they are not covered by it)
+    mapBorderRenderer.render();
 
     // Render overlays
     renderGameOverlays(viewProjMatrix);

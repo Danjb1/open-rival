@@ -169,9 +169,14 @@ int getTileDistance(const MapNode& a, const MapNode& b);
  * Gets the "logical distance" between 2 MapNodes.
  *
  * For this method, north-south travel and east-west travel are more expensive than diagonal movement. This is what the
- * original game uses for range and sight, as it gives a more "rounded" area than other methods.
+ * original game uses for range.
  */
 int getLogicalDistance(const MapNode& a, const MapNode& b);
+
+/**
+ * Determines if a tile is within sight of another tile, for the given sight value.
+ */
+bool isInSight(const MapNode& from, const MapNode& to, int sight);
 
 /**
  * Returns the tile reached by making a number of movements in a straight line.
@@ -181,12 +186,12 @@ int getLogicalDistance(const MapNode& a, const MapNode& b);
 MapNode moveInDirection(const MapNode& src, Facing dir, int numMoves);
 
 /**
- * Calls the given function for every tile within the given logical distance (see `getLogicalDistance`) of a tile.
+ * Calls the given function for every tile within sight of a tile (see `isInSight`).
  *
  * Tiles outside the map are skipped.
  */
-void forEachTileInRadius(
-        const MapNode& centre, int radius, const MapBounds& area, const std::function<void(const MapNode&)>& func);
+void forEachTileInSight(
+        const MapNode& centre, int sight, const MapBounds& area, const std::function<void(const MapNode&)>& func);
 
 }  // namespace MapUtils
 }  // namespace Rival

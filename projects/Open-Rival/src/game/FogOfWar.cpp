@@ -22,18 +22,18 @@ bool FogOfWar::isVisible(const MapNode& pos) const
     return sightCounts[toIndex(pos)] > 0;
 }
 
-void FogOfWar::addSight(const MapNode& centre, int radius)
+void FogOfWar::addSight(const MapNode& centre, int sight)
 {
-    MapUtils::forEachTileInRadius(centre, radius, *this, [&](const MapNode& node) {
+    MapUtils::forEachTileInSight(centre, sight, *this, [&](const MapNode& node) {
         const int index = toIndex(node);
         explored[index] = true;
         ++sightCounts[index];
     });
 }
 
-void FogOfWar::removeSight(const MapNode& centre, int radius)
+void FogOfWar::removeSight(const MapNode& centre, int sight)
 {
-    MapUtils::forEachTileInRadius(centre, radius, *this, [&](const MapNode& node) {
+    MapUtils::forEachTileInSight(centre, sight, *this, [&](const MapNode& node) {
         std::uint16_t& sightCount = sightCounts[toIndex(node)];
         if (sightCount == 0)
         {

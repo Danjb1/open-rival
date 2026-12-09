@@ -19,7 +19,7 @@ class FogOfWar;
 class SightComponent : public EntityComponent
 {
 public:
-    SightComponent(int radius);
+    SightComponent(int sight);
 
     // Begin EntityComponent override
     void onEntityAddedToWorld(World* world) override;
@@ -43,7 +43,7 @@ private:
     };
 
 private:
-    int radius;
+    int sight;
 
     /** Fog of war to which sight is currently added, if any. */
     FogOfWar* fog = nullptr;

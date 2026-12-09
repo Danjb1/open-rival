@@ -371,10 +371,10 @@ private:
     int height;
 };
 
-std::vector<MapNode> getTilesInRadius(const MapNode& centre, int radius, const MapBounds& area)
+std::vector<MapNode> getTilesInSight(const MapNode& centre, int sight, const MapBounds& area)
 {
     std::vector<MapNode> tiles;
-    MapUtils::forEachTileInRadius(centre, radius, area, [&](const MapNode& node) { tiles.push_back(node); });
+    MapUtils::forEachTileInSight(centre, sight, area, [&](const MapNode& node) { tiles.push_back(node); });
     return tiles;
 }
 
@@ -383,55 +383,85 @@ bool contains(const std::vector<MapNode>& tiles, const MapNode& node)
     return std::find(tiles.cbegin(), tiles.cend(), node) != tiles.cend();
 }
 
-TEST_CASE("forEachTileInRadius should visit exactly the tiles within the logical distance", "[map-utils]")
+/** Offset of a tile from a centre tile, in columns and half-rows. */
+struct Offset
 {
-    const TestBounds area(20, 20);
+    int columns;
+    int halfRows;
+};
 
-    for (const MapNode centre : { MapNode { 10, 10 }, MapNode { 11, 10 } })
+TEST_CASE("forEachTileInSight should visit the same tiles as the original game", "[map-utils]")
+{
+    // Tiles in sight in the original game, measured from screenshots.
+    // Only one quadrant is listed; the sight area is symmetrical.
+    const std::vector<std::vector<Offset>> expectedQuadrants = {
+        // Sight 2
+        { { 0, 0 }, { 1, 1 } },
+        // Sight 3
+        { { 0, 0 }, { 0, 2 }, { 1, 1 }, { 1, 3 }, { 2, 0 }, { 2, 2 }, { 3, 1 } },
+        // Sight 4
+        { { 0, 0 }, { 0, 2 }, { 0, 4 }, { 1, 1 }, { 1, 3 }, { 2, 0 }, { 2, 2 }, { 2, 4 }, { 3, 1 }, { 3, 3 }, { 4, 0 },
+                { 4, 2 } },
+        // Sight 5
+        { { 0, 0 }, { 0, 2 }, { 0, 4 }, { 0, 6 }, { 1, 1 }, { 1, 3 }, { 1, 5 }, { 2, 0 }, { 2, 2 }, { 2, 4 }, { 3, 1 },
+                { 3, 3 }, { 3, 5 }, { 4, 0 }, { 4, 2 }, { 4, 4 }, { 5, 1 }, { 5, 3 }, { 6, 0 } },
+    };
+
+    const TestBounds area(30, 30);
+
+    for (const MapNode centre : { MapNode { 14, 14 }, MapNode { 15, 14 } })
     {
-        for (int radius = 0; radius <= 4; ++radius)
+        for (int sight = 2; sight <= 5; ++sight)
         {
-            const std::vector<MapNode> tiles = getTilesInRadius(centre, radius, area);
-            std::size_t numTilesInRange = 0;
+            const std::vector<Offset>& expectedQuadrant = expectedQuadrants[sight - 2];
+            const std::vector<MapNode> tiles = getTilesInSight(centre, sight, area);
 
-            for (int y = 0; y < area.getHeight(); ++y)
+            std::vector<MapNode> expectedTiles;
+            for (const Offset& offset : expectedQuadrant)
             {
-                for (int x = 0; x < area.getWidth(); ++x)
+                for (const int columnSign : { 1, -1 })
                 {
-                    const MapNode node = { x, y };
-                    const bool inRange = MapUtils::getLogicalDistance(centre, node) <= radius;
-                    REQUIRE(contains(tiles, node) == inRange);
-                    if (inRange)
+                    for (const int halfRowSign : { 1, -1 })
                     {
-                        ++numTilesInRange;
+                        const MapNode node = MapUtils::fromHalfRow(centre.x + columnSign * offset.columns,
+                                MapUtils::getHalfRow(centre) + halfRowSign * offset.halfRows);
+                        if (!contains(expectedTiles, node))
+                        {
+                            expectedTiles.push_back(node);
+                        }
                     }
                 }
             }
 
-            // No tile should be visited twice
-            REQUIRE(tiles.size() == numTilesInRange);
+            REQUIRE(tiles.size() == expectedTiles.size());
+            for (const MapNode& node : expectedTiles)
+            {
+                REQUIRE(contains(tiles, node));
+            }
         }
     }
 }
 
-TEST_CASE("forEachTileInRadius should skip tiles outside the map", "[map-utils]")
+TEST_CASE("forEachTileInSight should skip tiles outside the map", "[map-utils]")
 {
     const TestBounds area(5, 5);
 
     SECTION("near the top-left corner")
     {
-        const std::vector<MapNode> tiles = getTilesInRadius({ 0, 0 }, 2, area);
-        REQUIRE(tiles.size() == 5);
+        const std::vector<MapNode> tiles = getTilesInSight({ 0, 0 }, 3, area);
+        REQUIRE(tiles.size() == 7);
         REQUIRE(contains(tiles, { 0, 0 }));
         REQUIRE(contains(tiles, { 0, 1 }));
         REQUIRE(contains(tiles, { 1, 0 }));
+        REQUIRE(contains(tiles, { 1, 1 }));
         REQUIRE(contains(tiles, { 2, 0 }));
         REQUIRE(contains(tiles, { 2, 1 }));
+        REQUIRE(contains(tiles, { 3, 0 }));
     }
 
-    SECTION("radius covering the whole map")
+    SECTION("sight covering the whole map")
     {
-        const std::vector<MapNode> tiles = getTilesInRadius({ 2, 2 }, 20, area);
+        const std::vector<MapNode> tiles = getTilesInSight({ 2, 2 }, 20, area);
         REQUIRE(tiles.size() == 25);
     }
 }

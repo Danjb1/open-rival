@@ -33,12 +33,12 @@ public:
     bool isExplored(const MapNode& pos) const;
     bool isVisible(const MapNode& pos) const;
 
-    /** Explores all tiles within the radius, and adds 1 to their sight counts. */
-    void addSight(const MapNode& centre, int radius);
+    /** Explores all tiles in sight of the given tile (see `MapUtils::isInSight`), and adds 1 to their sight counts. */
+    void addSight(const MapNode& centre, int sight);
 
-    /** Subtracts 1 from the sight counts of all tiles within the radius.
+    /** Subtracts 1 from the sight counts of all tiles in sight of the given tile.
      * Must match a previous call to `addSight`. */
-    void removeSight(const MapNode& centre, int radius);
+    void removeSight(const MapNode& centre, int sight);
 
 private:
     int toIndex(const MapNode& pos) const

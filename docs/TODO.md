@@ -4,6 +4,8 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
+- Drag-select is not working properly in a larger window
+- Left edge of fog looks wrong because we crop the image too small after extracting it
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->
@@ -93,9 +95,6 @@
 
 ### Fog & Minimap
 
-- Render darkness
-- Render fog of war
-- Uncover fog based on sight
 - Render minimap
 - Click on minimap to move the camera
 - Fog is temporarily revealed in a small radius when a unit fires a projectile from out of sight

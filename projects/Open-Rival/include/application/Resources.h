@@ -42,6 +42,7 @@ class TextureStore
 public:
     virtual std::shared_ptr<const Texture> getPalette() const = 0;
     virtual std::shared_ptr<const Spritesheet> getTileSpritesheet(bool wilderness) const = 0;
+    virtual std::shared_ptr<const Spritesheet> getFogSpritesheet() const = 0;
     virtual std::shared_ptr<const Spritesheet> getUnitSpritesheet(UnitType unitType) const = 0;
     virtual std::shared_ptr<const Spritesheet> getProjectileSpritesheet(const std::string& name) const = 0;
     virtual std::shared_ptr<const Spritesheet> getEffectSpritesheet(const std::string& name) const = 0;
@@ -101,6 +102,7 @@ public:
     // Begin TextureStore override
     std::shared_ptr<const Texture> getPalette() const override;
     std::shared_ptr<const Spritesheet> getTileSpritesheet(bool wilderness) const override;
+    std::shared_ptr<const Spritesheet> getFogSpritesheet() const override;
     std::shared_ptr<const Spritesheet> getUnitSpritesheet(UnitType unitType) const override;
     std::shared_ptr<const Spritesheet> getProjectileSpritesheet(const std::string& name) const override;
     std::shared_ptr<const Spritesheet> getEffectSpritesheet(const std::string& name) const override;

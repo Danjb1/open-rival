@@ -226,28 +226,35 @@ MapNode moveInDirection(const MapNode& src, Facing dir, int numMoves)
     return fromHalfRow(src.x + numMoves * step.columns, getHalfRow(src) + numMoves * step.halfRows);
 }
 
-void forEachTileInRadius(
-        const MapNode& centre, int radius, const MapBounds& area, const std::function<void(const MapNode&)>& func)
+bool isInSight(const MapNode& from, const MapNode& to, int sight)
 {
-    // Logical distance is the larger of the column and half-row offsets (see `getLogicalDistance`), so the tiles in
-    // range form a rectangle when measured in columns and half-rows.
+    const TileOffset offset = getTileOffset(from, to);
+    return offset.columns * offset.columns + offset.halfRows * offset.halfRows < 2 * sight * (sight - 1);
+}
+
+void forEachTileInSight(
+        const MapNode& centre, int sight, const MapBounds& area, const std::function<void(const MapNode&)>& func)
+{
+    // No tile in sight is further away than this, in columns or half-rows
+    const int maxOffset = 2 * sight;
+
     const int centreHalfRow = getHalfRow(centre);
-    const int minX = std::max(centre.x - radius, 0);
-    const int maxX = std::min(centre.x + radius, area.getWidth() - 1);
+    const int minX = std::max(centre.x - maxOffset, 0);
+    const int maxX = std::min(centre.x + maxOffset, area.getWidth() - 1);
 
     for (int x = minX; x <= maxX; ++x)
     {
         // Only half-rows with the same parity as the column contain a tile
-        int minHalfRow = centreHalfRow - radius;
+        int minHalfRow = centreHalfRow - maxOffset;
         if ((minHalfRow & 1) != (isLowerTile(x) ? 1 : 0))
         {
             ++minHalfRow;
         }
 
-        for (int halfRow = minHalfRow; halfRow <= centreHalfRow + radius; halfRow += 2)
+        for (int halfRow = minHalfRow; halfRow <= centreHalfRow + maxOffset; halfRow += 2)
         {
             const MapNode node = fromHalfRow(x, halfRow);
-            if (node.y >= 0 && node.y < area.getHeight())
+            if (node.y >= 0 && node.y < area.getHeight() && isInSight(centre, node, sight))
             {
                 func(node);
             }

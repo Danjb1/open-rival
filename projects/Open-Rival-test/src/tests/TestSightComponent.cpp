@@ -14,7 +14,7 @@ using namespace Rival;
 namespace TestSightComponent {
 
 constexpr int playerId = 1;
-constexpr int sightRadius = 1;
+constexpr int sight = 2;
 const MapNode startPos = { 2, 4 };
 const MapNode newPos = { 6, 4 };
 
@@ -40,7 +40,7 @@ std::shared_ptr<TestEntity> makeEntity(bool hasOwner)
     {
         entity->attach(std::make_shared<OwnerComponent>(playerId));
     }
-    entity->attach(std::make_shared<SightComponent>(sightRadius));
+    entity->attach(std::make_shared<SightComponent>(sight));
     return entity;
 }
 

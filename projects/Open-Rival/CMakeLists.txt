@@ -101,6 +101,7 @@ set(OPEN_RIVAL_SOURCES
     src/gfx/opengl/renderer/DragSelectRenderer.cpp
     src/gfx/opengl/renderer/EntityOverlayRenderer.cpp
     src/gfx/opengl/renderer/EntityRenderer.cpp
+    src/gfx/opengl/renderer/FogRenderer.cpp
     src/gfx/opengl/renderer/FramebufferRenderer.cpp
     src/gfx/opengl/renderer/GameRenderer.cpp
     src/gfx/opengl/renderer/MapBorderRenderer.cpp
@@ -272,6 +273,7 @@ set(OPEN_RIVAL_HEADERS
     include/gfx/opengl/renderer/DragSelectRenderer.h
     include/gfx/opengl/renderer/EntityOverlayRenderer.h
     include/gfx/opengl/renderer/EntityRenderer.h
+    include/gfx/opengl/renderer/FogRenderer.h
     include/gfx/opengl/renderer/FramebufferRenderer.h
     include/gfx/opengl/renderer/GameRenderer.h
     include/gfx/opengl/renderer/MapBorderRenderer.h

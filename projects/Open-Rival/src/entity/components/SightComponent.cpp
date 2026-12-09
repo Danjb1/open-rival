@@ -9,9 +9,9 @@ namespace Rival {
 
 const std::string SightComponent::key = "sight";
 
-SightComponent::SightComponent(int radius)
+SightComponent::SightComponent(int sight)
     : EntityComponent(key)
-    , radius(radius)
+    , sight(sight)
 {
 }
 
@@ -25,7 +25,7 @@ void SightComponent::onEntityAddedToWorld(World* world)
 
     fog = &world->getMutableFogOfWar(ownerComponent->getPlayerId());
     sightPos = entity->getPos();
-    fog->addSight(sightPos, radius);
+    fog->addSight(sightPos, sight);
 }
 
 void SightComponent::onEntityRemovedFromWorld(World*)
@@ -37,11 +37,11 @@ void SightComponent::onEntityRemovedFromWorld(World*)
 
     for (const PendingRemoval& pendingRemoval : pendingRemovals)
     {
-        fog->removeSight(pendingRemoval.pos, radius);
+        fog->removeSight(pendingRemoval.pos, sight);
     }
     pendingRemovals.clear();
 
-    fog->removeSight(sightPos, radius);
+    fog->removeSight(sightPos, sight);
     fog = nullptr;
 }
 
@@ -54,7 +54,7 @@ void SightComponent::onEntityMoved()
 
     pendingRemovals.push_back({ sightPos, fogReturnDelayMs });
     sightPos = entity->getPos();
-    fog->addSight(sightPos, radius);
+    fog->addSight(sightPos, sight);
 }
 
 void SightComponent::update(int delta)
@@ -66,7 +66,7 @@ void SightComponent::update(int delta)
 
     while (!pendingRemovals.empty() && pendingRemovals.front().timeRemainingMs <= 0)
     {
-        fog->removeSight(pendingRemovals.front().pos, radius);
+        fog->removeSight(pendingRemovals.front().pos, sight);
         pendingRemovals.pop_front();
     }
 }

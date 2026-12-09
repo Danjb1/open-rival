@@ -21,9 +21,9 @@ SCENARIO("FogOfWar tracks explored and visible tiles", "[fog-of-war]")
 
         WHEN("sight is added")
         {
-            fog.addSight({ 4, 4 }, 2);
+            fog.addSight({ 4, 4 }, 3);
 
-            THEN("tiles within the radius are explored and visible")
+            THEN("tiles in sight are explored and visible")
             {
                 REQUIRE(fog.isExplored({ 4, 4 }));
                 REQUIRE(fog.isVisible({ 4, 4 }));
@@ -31,7 +31,7 @@ SCENARIO("FogOfWar tracks explored and visible tiles", "[fog-of-war]")
                 REQUIRE(fog.isVisible({ 4, 3 }));
             }
 
-            THEN("tiles outside the radius are not explored or visible")
+            THEN("tiles out of sight are not explored or visible")
             {
                 REQUIRE(fog.isExplored({ 4, 2 }) == false);
                 REQUIRE(fog.isVisible({ 4, 2 }) == false);
@@ -39,7 +39,7 @@ SCENARIO("FogOfWar tracks explored and visible tiles", "[fog-of-war]")
 
             AND_WHEN("the same sight is removed")
             {
-                fog.removeSight({ 4, 4 }, 2);
+                fog.removeSight({ 4, 4 }, 3);
 
                 THEN("tiles are no longer visible, but remain explored")
                 {
@@ -51,9 +51,9 @@ SCENARIO("FogOfWar tracks explored and visible tiles", "[fog-of-war]")
 
         WHEN("two overlapping sources of sight are added, and one is removed")
         {
-            fog.addSight({ 4, 4 }, 2);
-            fog.addSight({ 6, 4 }, 2);
-            fog.removeSight({ 4, 4 }, 2);
+            fog.addSight({ 4, 4 }, 3);
+            fog.addSight({ 6, 4 }, 3);
+            fog.removeSight({ 4, 4 }, 3);
 
             THEN("tiles covered by the remaining source are still visible")
             {
