@@ -183,8 +183,10 @@ void GameRenderer::renderDragSelect()
     // Use box shader
     glUseProgram(Shaders::boxShader.programId);
 
-    // Determine our view-projection matrix
-    glm::mat4 viewProjMatrix = RenderUtils::createMenuViewProjectionMatrix(window->getAspectRatio());
+    // Determine our view-projection matrix.
+    // The drag-select area is stored in window pixels (mouse co-ordinates).
+    const glm::ivec2 windowSize { window->getWidth(), window->getHeight() };
+    glm::mat4 viewProjMatrix = RenderUtils::createUIViewProjectionMatrix(windowSize);
 
     // Set uniform values
     glUniformMatrix4fv(Shaders::boxShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
