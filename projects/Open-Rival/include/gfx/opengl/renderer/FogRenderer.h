@@ -1,6 +1,6 @@
 #pragma once
 
-#include <functional>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -11,6 +11,7 @@
 namespace Rival {
 
 class Camera;
+class FogOfWar;
 class PlayerStore;
 class Spritesheet;
 class Texture;
@@ -32,10 +33,14 @@ public:
     void render(const Camera& camera, const World& world, bool blackLayerEnabled, bool fogLayerEnabled);
 
 private:
-    using TilePredicate = std::function<bool(const MapNode&)>;
+    /** Combines the fog of all team members into `fogGrid`, covering the given (inclusive) tile range. */
+    void buildFogGrid(const std::vector<const FogOfWar*>& teamFog, int minX, int minY, int maxX, int maxY);
+
+    /** Gets the flags of a tile from `fogGrid`. Tiles outside the map are never clear. */
+    std::uint8_t getFogFlags(const MapNode& node) const;
 
     /** Gets the sprite index (within a layer) to use for a hidden tile, based on which of its corners are clear. */
-    static int getSpriteIndex(const MapNode& node, const MapBounds& area, const TilePredicate& isClear);
+    int getSpriteIndex(const MapNode& node, std::uint8_t clearFlag) const;
 
 private:
     // The maximum number of tiles we can render at once, for each layer
@@ -44,9 +49,21 @@ private:
     // Each layer contains a sprite for every combination of clear corners, except "all clear"
     static constexpr int numSpritesPerLayer = 15;
 
+    static constexpr std::uint8_t visibleFlag = 1 << 0;
+    static constexpr std::uint8_t exploredFlag = 1 << 1;
+
     std::shared_ptr<const Texture> paletteTexture;
     const PlayerStore& playerStore;
     SpriteRenderable renderable;
+
+    // Per-frame data, kept between frames to avoid reallocating it
+    std::vector<std::uint8_t> fogGrid;
+    int fogGridMinX = 0;
+    int fogGridMinY = 0;
+    int fogGridWidth = 0;
+    int fogGridHeight = 0;
+    std::vector<SpriteImage> fogSprites;
+    std::vector<SpriteImage> blackSprites;
 };
 
 }  // namespace Rival

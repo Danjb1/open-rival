@@ -35,7 +35,8 @@ public:
 private:
     void updateWaterPalettes(float timeSinceLastRender);
     bool needsUpdate() const;
-    void sendDataToGpu(const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight) const;
+    /** Uploads the tiles visible to the camera, and returns how many were uploaded. */
+    int sendDataToGpu(const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight) const;
 
 private:
     static constexpr float timePerWaterFrame = 0.18f;
@@ -48,6 +49,7 @@ private:
     int waterIndex1 = 0;
     int waterIndex2 = 0;
     float timeSinceWaterShift = 0.f;
+    int numTilesToDraw = 0;
 };
 
 }  // namespace Rival

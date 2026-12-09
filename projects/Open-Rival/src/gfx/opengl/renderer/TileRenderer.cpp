@@ -53,11 +53,11 @@ void TileRenderer::render(
     // Update the data on the GPU
     if (needsUpdate())
     {
-        sendDataToGpu(camera, tiles, mapWidth, mapHeight);
+        numTilesToDraw = sendDataToGpu(camera, tiles, mapWidth, mapHeight);
     }
 
     // Render
-    int numIndices = static_cast<int>(tiles.size() * renderable.getIndicesPerSprite());
+    int numIndices = numTilesToDraw * renderable.getIndicesPerSprite();
     glDrawElements(renderable.getDrawMode(), numIndices, GL_UNSIGNED_INT, nullptr);
 }
 
@@ -84,7 +84,7 @@ bool TileRenderer::needsUpdate() const
     return true;
 }
 
-void TileRenderer::sendDataToGpu(
+int TileRenderer::sendDataToGpu(
         const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight) const
 {
     // Find the first visible tiles.
@@ -122,7 +122,8 @@ void TileRenderer::sendDataToGpu(
     maxY = std::min(maxY, RenderUtils::maxTilesY);
 
     // Create buffers to hold all our tile data
-    int numVertices = static_cast<int>(tiles.size() * SpriteRenderable::numVerticesPerSprite);
+    const int numTiles = std::max(maxX - minX + 1, 0) * std::max(maxY - minY + 1, 0);
+    int numVertices = numTiles * SpriteRenderable::numVerticesPerSprite;
     int positionDataSize = numVertices * SpriteRenderable::numVertexDimensions;
     int texCoordDataSize = numVertices * SpriteRenderable::numTexCoordDimensions;
     std::vector<GLfloat> positions;
@@ -155,20 +156,19 @@ void TileRenderer::sendDataToGpu(
             float x2 = x1 + width;
             float y2 = y1 + height;
             float z = RenderUtils::zTiles;
-            std::vector<GLfloat> thisVertexData = {
-                /* clang-format off */
-                x1, y1, z,
-                x2, y1, z,
-                x2, y2, z,
-                x1, y2, z
-                /* clang-format on */
-            };
 
             // Determine texture co-ordinates
             std::vector<GLfloat> thisTexCoords = renderable.spritesheet->getTexCoords(txIndex);
 
             // Copy this tile's data to the main buffers
-            positions.insert(positions.cend(), thisVertexData.cbegin(), thisVertexData.cend());
+            /* clang-format off */
+            positions.insert(positions.cend(), {
+                x1, y1, z,
+                x2, y1, z,
+                x2, y2, z,
+                x1, y2, z
+            });
+            /* clang-format on */
             texCoords.insert(texCoords.cend(), thisTexCoords.cbegin(), thisTexCoords.cend());
 
             ++tileIndex;
@@ -182,6 +182,8 @@ void TileRenderer::sendDataToGpu(
     // Upload tex co-ord data
     glBindBuffer(GL_ARRAY_BUFFER, renderable.getTexCoordVbo());
     glBufferSubData(GL_ARRAY_BUFFER, 0, texCoords.size() * sizeof(GLfloat), texCoords.data());
+
+    return numTiles;
 }
 
 }  // namespace Rival

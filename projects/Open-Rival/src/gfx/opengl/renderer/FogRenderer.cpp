@@ -3,6 +3,7 @@
 #include <algorithm>  // std::max, std::min
 #include <array>
 #include <cmath>  // std::ceil
+#include <cstdint>
 
 #include "game/FogOfWar.h"
 #include "game/PlayerState.h"
@@ -63,24 +64,21 @@ void FogRenderer::render(const Camera& camera, const World& world, bool blackLay
         return;
     }
 
-    // All players' fog shares the same map bounds
-    const MapBounds& area = *teamFog.front();
-
-    const TilePredicate isExplored = [&](const MapNode& node) {
-        return std::any_of(teamFog.cbegin(), teamFog.cend(), [&](const FogOfWar* fog) { return fog->isExplored(node); });
-    };
-    const TilePredicate isVisible = [&](const MapNode& node) {
-        return std::any_of(teamFog.cbegin(), teamFog.cend(), [&](const FogOfWar* fog) { return fog->isVisible(node); });
-    };
-
     // Find the visible tiles, including those partially visible at the edges of the screen
     const int minX = std::max(static_cast<int>(camera.getLeft()) - 1, 0);
     const int minY = std::max(static_cast<int>(camera.getTop()) - 1, 0);
     const int maxX = std::min(minX + static_cast<int>(std::ceil(camera.getWidth())) + 3, world.getWidth() - 1);
     const int maxY = std::min(minY + static_cast<int>(std::ceil(camera.getHeight())) + 3, world.getHeight() - 1);
 
-    std::vector<SpriteImage> fogSprites;
-    std::vector<SpriteImage> blackSprites;
+    // Include a margin so that the neighbors of every rendered tile are in the grid
+    buildFogGrid(teamFog,
+            minX - MapUtils::eastWestTileSpan,
+            minY - 1,
+            maxX + MapUtils::eastWestTileSpan,
+            maxY + 1);
+
+    fogSprites.clear();
+    blackSprites.clear();
     const glm::vec2 size = { static_cast<float>(RenderUtils::tileSpriteWidthPx),
         static_cast<float>(RenderUtils::tileSpriteHeightPx) };
 
@@ -89,21 +87,22 @@ void FogRenderer::render(const Camera& camera, const World& world, bool blackLay
         for (int x = minX; x <= maxX; ++x)
         {
             const MapNode node = { x, y };
+            const std::uint8_t flags = getFogFlags(node);
             const glm::vec2 position = { static_cast<float>(RenderUtils::tileToPx_X(x)),
                 static_cast<float>(RenderUtils::tileToPx_Y(x, y)) };
 
-            if (fogLayerEnabled && !isVisible(node))
+            if (fogLayerEnabled && !(flags & visibleFlag))
             {
-                const int spriteIndex = getSpriteIndex(node, area, isVisible);
+                const int spriteIndex = getSpriteIndex(node, visibleFlag);
                 if (spriteIndex < numSpritesPerLayer)
                 {
                     fogSprites.push_back({ position, size, numSpritesPerLayer + spriteIndex });
                 }
             }
 
-            if (blackLayerEnabled && !isExplored(node))
+            if (blackLayerEnabled && !(flags & exploredFlag))
             {
-                const int spriteIndex = getSpriteIndex(node, area, isExplored);
+                const int spriteIndex = getSpriteIndex(node, exploredFlag);
                 if (spriteIndex < numSpritesPerLayer)
                 {
                     blackSprites.push_back({ position, size, spriteIndex });
@@ -124,21 +123,72 @@ void FogRenderer::render(const Camera& camera, const World& world, bool blackLay
     renderable.draw();
 }
 
-int FogRenderer::getSpriteIndex(const MapNode& node, const MapBounds& area, const TilePredicate& isClear)
+void FogRenderer::buildFogGrid(const std::vector<const FogOfWar*>& teamFog, int minX, int minY, int maxX, int maxY)
+{
+    fogGridMinX = minX;
+    fogGridMinY = minY;
+    fogGridWidth = maxX - minX + 1;
+    fogGridHeight = maxY - minY + 1;
+    fogGrid.assign(fogGridWidth * fogGridHeight, 0);
+
+    // All players' fog shares the same map bounds
+    const MapBounds& area = *teamFog.front();
+
+    // Tiles outside the map keep no flags
+    const int startX = std::max(minX, 0);
+    const int startY = std::max(minY, 0);
+    const int endX = std::min(maxX, area.getWidth() - 1);
+    const int endY = std::min(maxY, area.getHeight() - 1);
+
+    for (int y = startY; y <= endY; ++y)
+    {
+        for (int x = startX; x <= endX; ++x)
+        {
+            const MapNode node = { x, y };
+            std::uint8_t flags = 0;
+            for (const FogOfWar* fog : teamFog)
+            {
+                if (fog->isVisible(node))
+                {
+                    flags |= visibleFlag;
+                }
+                if (fog->isExplored(node))
+                {
+                    flags |= exploredFlag;
+                }
+            }
+            fogGrid[(y - minY) * fogGridWidth + (x - minX)] = flags;
+        }
+    }
+}
+
+std::uint8_t FogRenderer::getFogFlags(const MapNode& node) const
+{
+    const int gridX = node.x - fogGridMinX;
+    const int gridY = node.y - fogGridMinY;
+
+    if (gridX < 0 || gridY < 0 || gridX >= fogGridWidth || gridY >= fogGridHeight)
+    {
+        return 0;
+    }
+
+    return fogGrid[gridY * fogGridWidth + gridX];
+}
+
+int FogRenderer::getSpriteIndex(const MapNode& node, std::uint8_t clearFlag) const
 {
     // A corner is clear if any of the tiles that share it is clear
     int spriteIndex = 0;
 
     for (const Corner& corner : corners)
     {
-        const bool isCornerClear = std::any_of(corner.neighbors.cbegin(), corner.neighbors.cend(), [&](Facing dir) {
-            const std::optional<MapNode> neighbor = MapUtils::getNeighbor(node, dir, area);
-            return neighbor && isClear(*neighbor);
-        });
-
-        if (isCornerClear)
+        for (Facing dir : corner.neighbors)
         {
-            spriteIndex |= corner.flag;
+            if (getFogFlags(MapUtils::moveInDirection(node, dir, 1)) & clearFlag)
+            {
+                spriteIndex |= corner.flag;
+                break;
+            }
         }
     }
 

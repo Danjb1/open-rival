@@ -4,7 +4,7 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Lag when window is maximized
+- Zooming out until the whole map is visible is janky
 - Left edge of fog looks wrong because we crop the image too small after extracting it
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
