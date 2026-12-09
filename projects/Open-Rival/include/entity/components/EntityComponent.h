@@ -49,6 +49,11 @@ public:
     virtual void onEntityAddedToWorld(World*) {}
 
     /**
+     * Callback for when the owning Entity's position changes while it is in the world.
+     */
+    virtual void onEntityMoved() {}
+
+    /**
      * Updates this EntityComponent by one frame.
      */
     virtual void update(int /*delta*/) {};

@@ -24,6 +24,7 @@
 #include "entity/components/ProjectileAnimationComponent.h"
 #include "entity/components/ProjectileMovementComponent.h"
 #include "entity/components/SeafarerComponent.h"
+#include "entity/components/SightComponent.h"
 #include "entity/components/SpriteComponent.h"
 #include "entity/components/UnitAnimationComponent.h"
 #include "entity/components/VoiceComponent.h"
@@ -90,6 +91,9 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     {
         unit->attach(std::make_shared<OwnerComponent>(unitPlacement.player));
     }
+
+    // SightComponent
+    unit->attach(std::make_shared<SightComponent>(unitPlacement.sight));
 
     // FacingComponent
     const Facing facing = getFacing(unitPlacement.facing);
@@ -165,6 +169,9 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& b
 
     // OwnerComponent
     building->attach(std::make_shared<OwnerComponent>(buildingPlacement.player));
+
+    // SightComponent
+    building->attach(std::make_shared<SightComponent>(buildingPlacement.sight));
 
     // SpriteComponent
     std::shared_ptr<const Spritesheet> spritesheet = resources.getBuildingSpritesheet(buildingType);

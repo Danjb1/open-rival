@@ -106,6 +106,12 @@ void Entity::setPos(const MapNode& newPos)
     if (world)
     {
         world->onEntityMoved(id, newPos);
+
+        for (const auto& kv : components)
+        {
+            const auto& component = kv.second;
+            component->onEntityMoved();
+        }
     }
     moved = true;
 }

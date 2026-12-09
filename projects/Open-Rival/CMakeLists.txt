@@ -50,6 +50,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/ProjectileAnimationComponent.cpp
     src/entity/components/ProjectileMovementComponent.cpp
     src/entity/components/SeafarerComponent.cpp
+    src/entity/components/SightComponent.cpp
     src/entity/components/SpriteComponent.cpp
     src/entity/components/UnitAnimationComponent.cpp
     src/entity/components/VoiceComponent.cpp
@@ -214,6 +215,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/ProjectileAnimationComponent.h
     include/entity/components/ProjectileMovementComponent.h
     include/entity/components/SeafarerComponent.h
+    include/entity/components/SightComponent.h
     include/entity/components/SpriteComponent.h
     include/entity/components/UnitAnimationComponent.h
     include/entity/components/VoiceComponent.h
