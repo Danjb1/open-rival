@@ -31,7 +31,10 @@ private:
 /** Class responsible for efficient indexing and retrieval of Entities using spatial partitioning.
  * This class uses its own internal Entity representation to keep it lightweight.
  * The SpatialIndex does not own the Entities; it just indexes them. To ensure correctness, the Entity owner must call
- * the appropriate methods whenever an Entity is added to / removed from the world, or moves between tiles. */
+ * the appropriate methods whenever an Entity is added to / removed from the world, or moves between tiles.
+ *
+ * Entity IDs are always returned in ascending order. Having a deterministic order is important so that all clients
+ * simulate the game in the exact same way. */
 class SpatialIndex
 {
 public:

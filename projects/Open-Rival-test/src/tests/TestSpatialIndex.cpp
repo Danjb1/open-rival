@@ -58,6 +58,42 @@ SCENARIO("SpatialIndex can be used to retrieve entities", "[spatialIndex]")
     }
 }
 
+SCENARIO("Entities are retrieved in ascending order of ID", "[spatialIndex]")
+{
+    GIVEN("A SpatialIndex containing Entities that were not added in ID order")
+    {
+        SpatialIndex spatialIndex(64, 64);
+
+        // Same tile
+        spatialIndex.addEntity({ 5, { 7, 7 } });
+        spatialIndex.addEntity({ 1, { 7, 7 } });
+        spatialIndex.addEntity({ 3, { 7, 7 } });
+
+        // Neighboring chunk
+        spatialIndex.addEntity({ 4, { 9, 8 } });
+        spatialIndex.addEntity({ 2, { 9, 8 } });
+
+        // Big Entity that also covers {7, 7}
+        spatialIndex.addEntity({ 0, { 8, 8 }, /* isBig = */ true });
+
+        WHEN("retrieving Entities in a specific tile")
+        {
+            THEN("they are ordered by ID")
+            {
+                REQUIRE(spatialIndex.getEntitiesAt({ 7, 7 }) == std::vector<int> { 0, 1, 3, 5 });
+            }
+        }
+
+        WHEN("retrieving Entities in a radius that spans multiple chunks")
+        {
+            THEN("they are ordered by ID")
+            {
+                REQUIRE(spatialIndex.getEntitiesInRadius({ 8, 8 }, 1) == std::vector<int> { 0, 1, 2, 3, 4, 5 });
+            }
+        }
+    }
+}
+
 SCENARIO("Entities can be removed from a SpatialIndex", "[spatialIndex]")
 {
     GIVEN("A SpatialIndex containing an Entity")

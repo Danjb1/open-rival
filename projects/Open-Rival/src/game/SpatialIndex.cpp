@@ -1,6 +1,6 @@
 #include "game/SpatialIndex.h"
 
-#include <algorithm>  // std::max, std::min
+#include <algorithm>  // std::max, std::min, std::sort
 #include <utility>    // std::as_const
 
 #include "utils/LogUtils.h"
@@ -112,6 +112,7 @@ std::vector<int> SpatialIndex::getEntitiesAt(const MapNode& pos) const
         findEntitiesPositionedAt(MapUtils::moveInDirection(pos, dir, 1), /* bigOnly = */ true, foundEntityIds);
     }
 
+    std::sort(foundEntityIds.begin(), foundEntityIds.end());
     return foundEntityIds;
 }
 
@@ -169,6 +170,7 @@ std::vector<int> SpatialIndex::getEntitiesInRadius(const MapNode& pos, int radiu
         }
     }
 
+    std::sort(foundEntityIds.begin(), foundEntityIds.end());
     return foundEntityIds;
 }
 
