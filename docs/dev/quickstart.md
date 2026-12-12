@@ -8,37 +8,45 @@ Please also read the [contributing guidelines](/docs/CONTRIBUTING.md).
 
 Open-Rival contains a number of projects alongside the game itself, to assist with resource extraction, etc.
 
-### [Open-Rival](/projects/Open-Rival)
+### Main Game
+
+#### [Open-Rival](/projects/Open-Rival)
 
 > Rival Realms remake (_the game!_).
 
-### [Open-Rival-test](/projects/Open-Rival-test)
+#### [Open-Rival-test](/projects/Open-Rival-test)
 
 > Unit tests for Open-Rival.
 
-### [setup](/projects/setup)
+### Installer
 
-> Installer for Open-Rival, that combines the various utilities listed below.
+#### [setup](/projects/setup)
 
-### [audio-extractor](/projects/audio-extractor)
+Installer for Open-Rival that extracts resources from an existing Rival Realms directory. Combines functionality from the utilities below.
+
+#### [audio-extractor](/projects/audio-extractor)
 
 > Standalone utility to extract the original game's audio.
 
-### [campaign-extractor](/projects/campaign-extractor)
+#### [campaign-extractor](/projects/campaign-extractor)
 
 > Standalone utility to extract individual scenarios from campaign files.
 
-### [image-extractor](/projects/image-extractor)
+#### [image-extractor](/projects/image-extractor)
 
 > Standalone utility to extract the original game's images.
 
-### [interface-extractor](/projects/interface-extractor)
+#### [interface-extractor](/projects/interface-extractor)
 
 > Standalone utility to extract the original game's interface images.
 
-### [texture-builder](/projects/texture-builder)
+#### [texture-builder](/projects/texture-builder)
 
 > Standalone utility to combine images into textures.
+
+## 🔍 Code Overview
+
+See [Code Overview](docs/dev/code_overview.md).
 
 ## :hammer: Build
 

@@ -14,7 +14,7 @@ See the [Releases](https://github.com/Danjb1/open-rival/releases) page for the l
 
 ## :hammer: Develop
 
-See the [Development Quickstart](/docs/dev_quickstart.md) for information on building the project.
+See the [Development Quickstart](/docs/dev/quickstart.md) for information on building the project.
 
 ## :robot: AI Policy
 
