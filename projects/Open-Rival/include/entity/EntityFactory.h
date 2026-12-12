@@ -6,6 +6,7 @@
 #include "application/Resources.h"
 #include "audio/AudioSystem.h"
 #include "entity/Entity.h"
+#include "entity/components/WallComponent.h"
 #include "game/AttackDef.h"
 #include "game/BuildingType.h"
 #include "game/EffectDef.h"
@@ -26,6 +27,13 @@ public:
 
     /** Creates a Building from raw data (e.g. read from a Scenario file). */
     std::shared_ptr<Entity> createBuilding(const BuildingPlacement& buildingPlacement) const;
+
+    /** Creates a Building of the given type. */
+    std::shared_ptr<Entity> createBuilding(BuildingType buildingType,
+            int playerId,
+            int hitpoints,
+            int sight,
+            WallVariant wallVariant = WallVariant::A) const;
 
     /** Creates a Palisade from raw data (e.g. read from a Scenario file). */
     std::shared_ptr<Entity> createPalisade(

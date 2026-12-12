@@ -44,8 +44,11 @@ public:
 
     WallVariant getVariant() const;
 
+    /** Gets the texture index of a player-owned wall. */
+    static int getTxIndex(BuildingType buildingType, WallVariant variant);
+
 private:
-    int getBaseTxIndex(BuildingType buildingType) const;
+    static int getBaseTxIndex(BuildingType buildingType);
 
 public:
     static const std::string key;

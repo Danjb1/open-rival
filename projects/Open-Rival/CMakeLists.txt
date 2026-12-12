@@ -24,6 +24,7 @@ set(OPEN_RIVAL_SOURCES
     src/commands/GameCommand.cpp
     src/commands/GameCommandFactory.cpp
     src/commands/MoveCommand.cpp
+    src/commands/PlaceBuildingCommand.cpp
     src/entity/Building.cpp
     src/entity/Decoration.cpp
     src/entity/Effect.cpp
@@ -63,6 +64,7 @@ set(OPEN_RIVAL_SOURCES
     src/game/AttackDef.cpp
     src/game/AttackUtils.cpp
     src/game/BuildingDef.cpp
+    src/game/BuildingUtils.cpp
     src/game/EffectDef.cpp
     src/game/FogOfWar.cpp
     src/game/GameInterface.cpp
@@ -100,6 +102,7 @@ set(OPEN_RIVAL_SOURCES
     src/gfx/opengl/renderable/BoxRenderable.cpp
     src/gfx/opengl/renderable/SpriteRenderable.cpp
     src/gfx/opengl/renderable/TextRenderable.cpp
+    src/gfx/opengl/renderer/BuildingPlacementRenderer.cpp
     src/gfx/opengl/renderer/CursorRenderer.cpp
     src/gfx/opengl/renderer/DragSelectRenderer.cpp
     src/gfx/opengl/renderer/EntityOverlayRenderer.cpp
@@ -189,6 +192,7 @@ set(OPEN_RIVAL_HEADERS
     include/commands/GameCommand.h
     include/commands/GameCommandFactory.h
     include/commands/MoveCommand.h
+    include/commands/PlaceBuildingCommand.h
     include/entity/Building.h
     include/entity/Decoration.h
     include/entity/Effect.h
@@ -233,6 +237,7 @@ set(OPEN_RIVAL_HEADERS
     include/game/AttackUtils.h
     include/game/BuildingDef.h
     include/game/BuildingType.h
+    include/game/BuildingUtils.h
     include/game/EffectDef.h
     include/game/FogOfWar.h
     include/game/GameInterface.h
@@ -275,6 +280,7 @@ set(OPEN_RIVAL_HEADERS
     include/gfx/opengl/renderable/BoxRenderable.h
     include/gfx/opengl/renderable/SpriteRenderable.h
     include/gfx/opengl/renderable/TextRenderable.h
+    include/gfx/opengl/renderer/BuildingPlacementRenderer.h
     include/gfx/opengl/renderer/CursorRenderer.h
     include/gfx/opengl/renderer/DragSelectRenderer.h
     include/gfx/opengl/renderer/EntityOverlayRenderer.h

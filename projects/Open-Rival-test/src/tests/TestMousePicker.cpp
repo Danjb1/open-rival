@@ -40,6 +40,11 @@ public:
         return 1;
     }
 
+    int getLocalPlayerId() const override
+    {
+        return 0;
+    }
+
     PlayerState& getLocalPlayerState() const override
     {
         auto result = playerStates.find(0);
@@ -485,6 +490,70 @@ SCENARIO("Clicking an enemy building attacks it", "[mouse-picker]")
             {
                 REQUIRE(recordingInvoker.lastCommand);
                 REQUIRE(recordingInvoker.lastCommand->getType() == GameCommandType::Attack);
+            }
+        }
+    }
+}
+
+SCENARIO("Mouse picker should handle building placement", "[mouse-picker]")
+{
+    World world(50, 50, false);
+    PlayerContext playerContext;
+    Input input;
+    RecordingGameCommandInvoker recordingInvoker;
+
+    float width = RenderUtils::pxToCamera_X(static_cast<float>(viewportWidth));
+    Camera camera(0.0f, 0.0f, width, width / aspectRatio, world);
+    MousePicker mousePicker(camera, viewport, world, playerContext, playerStore, recordingInvoker, input);
+
+    GIVEN("a building is being placed, with the mouse over tile (4, 4)")
+    {
+        std::shared_ptr<Unit> selectedUnit = EntityTestUtils::makeUnit();
+        world.addEntity(selectedUnit, 10, 10);
+        playerContext.weakSelectedEntities = { selectedUnit };
+
+        playerContext.startBuildingPlacement(BuildingType::Castle);
+        setMousePos(input,
+                static_cast<int>(RenderUtils::tileWidthPx * 2.5f),
+                static_cast<int>(RenderUtils::tileHeightPx * 4.5f));
+        mousePicker.handleMouse();
+
+        WHEN("left-clicking while the tiles are clear")
+        {
+            mousePicker.mouseDown(MouseButton::Left);
+            mousePicker.mouseUp(MouseButton::Left);
+
+            THEN("a command is issued, and placement ends")
+            {
+                REQUIRE(recordingInvoker.lastCommand);
+                REQUIRE(recordingInvoker.lastCommand->getType() == GameCommandType::PlaceBuilding);
+                REQUIRE(playerContext.getCurrentAction() == PlayerAction::None);
+                REQUIRE(playerContext.getBuildingToPlace() == BuildingType::Invalid);
+            }
+        }
+
+        WHEN("left-clicking while a tile is obstructed")
+        {
+            world.getPassabilityMap()->setPassability({ 4, 3 }, TilePassability::Tree);
+            mousePicker.mouseDown(MouseButton::Left);
+            mousePicker.mouseUp(MouseButton::Left);
+
+            THEN("no command is issued, and placement continues")
+            {
+                REQUIRE(!recordingInvoker.lastCommand);
+                REQUIRE(playerContext.getCurrentAction() == PlayerAction::PlaceBuilding);
+            }
+        }
+
+        WHEN("right-clicking")
+        {
+            mousePicker.mouseUp(MouseButton::Right);
+
+            THEN("placement ends, and the selection is unchanged")
+            {
+                REQUIRE(playerContext.getCurrentAction() == PlayerAction::None);
+                REQUIRE(playerContext.getBuildingToPlace() == BuildingType::Invalid);
+                REQUIRE(playerContext.getFirstSelectedEntity().lock() == selectedUnit);
             }
         }
     }

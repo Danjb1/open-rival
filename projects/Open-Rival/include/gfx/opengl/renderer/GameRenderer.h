@@ -3,6 +3,7 @@
 #include <glm/mat4x4.hpp>
 
 #include "gfx/opengl/Framebuffer.h"
+#include "gfx/opengl/renderer/BuildingPlacementRenderer.h"
 #include "gfx/opengl/renderer/DragSelectRenderer.h"
 #include "gfx/opengl/renderer/EntityOverlayRenderer.h"
 #include "gfx/opengl/renderer/EntityRenderer.h"
@@ -75,6 +76,7 @@ private:
     MapBorderRenderer mapBorderRenderer;
     FogRenderer fogRenderer;
     DragSelectRenderer dragSelectRenderer;
+    BuildingPlacementRenderer buildingPlacementRenderer;
 };
 
 }  // namespace Rival

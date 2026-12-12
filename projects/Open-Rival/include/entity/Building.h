@@ -31,8 +31,6 @@ public:
     }
 
     bool isWall() const;
-
-private:
     static bool isWall(BuildingType type);
 
 private:

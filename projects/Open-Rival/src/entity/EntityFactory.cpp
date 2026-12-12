@@ -1,5 +1,7 @@
 #include "entity/EntityFactory.h"
 
+#include <magic_enum/magic_enum.hpp>
+
 #include <stdexcept>
 #include <string>
 
@@ -158,25 +160,35 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
 
 std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& buildingPlacement) const
 {
+    return createBuilding(getBuildingType(buildingPlacement.type),
+            buildingPlacement.player,
+            buildingPlacement.hitpoints,
+            buildingPlacement.sight,
+            static_cast<WallVariant>(buildingPlacement.wallVariant));
+}
+
+std::shared_ptr<Entity> EntityFactory::createBuilding(
+        BuildingType buildingType, int playerId, int hitpoints, int sight, WallVariant wallVariant) const
+{
     // Find the BuildingDef
-    const BuildingType buildingType = getBuildingType(buildingPlacement.type);
     const BuildingDef* buildingDef = resources.getBuildingDef(buildingType);
     if (!buildingDef)
     {
-        throw std::runtime_error("No building definition found for " + std::to_string(buildingPlacement.type));
+        throw std::runtime_error(
+                "No building definition found for " + std::string(magic_enum::enum_name(buildingType)));
     }
 
     // Create Building
     std::shared_ptr<Building> building = std::make_shared<Building>(buildingType, buildingDef->name);
 
     // HealthComponent
-    building->attach(std::make_shared<HealthComponent>(buildingPlacement.hitpoints));
+    building->attach(std::make_shared<HealthComponent>(hitpoints));
 
     // OwnerComponent
-    building->attach(std::make_shared<OwnerComponent>(buildingPlacement.player));
+    building->attach(std::make_shared<OwnerComponent>(playerId));
 
     // SightComponent
-    building->attach(std::make_shared<SightComponent>(buildingPlacement.sight));
+    building->attach(std::make_shared<SightComponent>(sight));
 
     // SpriteComponent
     std::shared_ptr<const Spritesheet> spritesheet = resources.getBuildingSpritesheet(buildingType);
@@ -185,7 +197,6 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& b
     if (building->isWall())
     {
         // WallComponent
-        WallVariant wallVariant = static_cast<WallVariant>(buildingPlacement.wallVariant);
         building->attach(std::make_shared<WallComponent>(wallVariant));
     }
     else

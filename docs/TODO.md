@@ -84,11 +84,12 @@
 - Campaign text
 - Credits
 
-### Town Building
+### Building Placement
 
-- Building construction
-    - Buildings must be placed within 6 tiles of an existing building
-    - Shipyards must be placed on a coastline
+- Show an error message and play a sound when trying to place in an invalid location
+- Buildings must be placed within 6 tiles of an existing building
+- Shipyards must be placed on a coastline
+- Refresh wall variants after placing (or removing!) a wall
 
 ### Items
 

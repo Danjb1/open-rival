@@ -138,7 +138,7 @@ std::unique_ptr<State> MainMenuState::createGameState() const
     // Empty client list for a single player game
     std::unordered_map<int, ClientInfo> clients;
 
-    return std::make_unique<GameState>(app, std::move(world), playerStates, clients, 0, randomizer);
+    return std::make_unique<GameState>(app, std::move(world), playerStates, clients, 0, randomizer, entityFactory);
 }
 
 ScenarioData MainMenuState::loadLevel(const std::string& filename) const

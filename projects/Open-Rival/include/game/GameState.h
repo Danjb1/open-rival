@@ -22,6 +22,7 @@
 namespace Rival {
 
 class Application;
+class EntityFactory;
 class PacketHandler;
 
 /**
@@ -59,7 +60,8 @@ public:
             std::unordered_map<int, PlayerState> playerStates,
             std::unordered_map<int, ClientInfo> clients,
             int localPlayerId,
-            std::shared_ptr<std::mt19937> randomizer);
+            std::shared_ptr<std::mt19937> randomizer,
+            std::shared_ptr<const EntityFactory> entityFactory);
 
     // Begin State override
     void onLoad() override;
@@ -78,8 +80,13 @@ public:
     World& getWorld() override;
     // End WorldStore override
 
+    // Begin GameCommandContext override
+    const EntityFactory& getEntityFactory() const override;
+    // End GameCommandContext override
+
     // Begin PlayerStore override
     int getNumPlayers() const override;
+    int getLocalPlayerId() const override;
     const PlayerState& getLocalPlayerState() const override;
     const PlayerState* getPlayerState(int playerId) const override;
     bool isLocalPlayer(int playerId) const override;
@@ -142,6 +149,9 @@ private:
 
     /** Random engine used to generate random numbers. */
     std::shared_ptr<std::mt19937> randomizer;
+
+    /** Factory used to create new Entities. */
+    std::shared_ptr<const EntityFactory> entityFactory;
 
     /** Scale at which the in-game UI is rendered (1 = pixel-perfect). */
     float uiScale;

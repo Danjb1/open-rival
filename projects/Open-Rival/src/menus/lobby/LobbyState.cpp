@@ -387,7 +387,8 @@ std::unique_ptr<State> LobbyState::createGameState() const
                         static_cast<int>(playerProps.startingFood)));
     }
 
-    return std::make_unique<GameState>(app, std::move(world), playerStates, clients, localPlayerId, randomizer);
+    return std::make_unique<GameState>(
+            app, std::move(world), playerStates, clients, localPlayerId, randomizer, entityFactory);
 }
 
 bool LobbyState::isHost() const

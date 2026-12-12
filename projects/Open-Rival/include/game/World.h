@@ -169,6 +169,11 @@ public:
         return &passabilityMap;
     }
 
+    const PassabilityMap* getPassabilityMap() const
+    {
+        return &passabilityMap;
+    }
+
     /** Gets the fog of war of the given player (mutable version). */
     FogOfWar& getMutableFogOfWar(int playerId)
     {

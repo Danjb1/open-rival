@@ -5,6 +5,7 @@
 #include "commands/AttackCommand.h"
 #include "commands/GameCommand.h"
 #include "commands/MoveCommand.h"
+#include "commands/PlaceBuildingCommand.h"
 #include "utils/BufferUtils.h"
 #include "utils/EnumUtils.h"
 #include "utils/LogUtils.h"
@@ -28,6 +29,8 @@ std::shared_ptr<GameCommand> GameCommandFactory::deserializeFromType(
         return MoveCommand::deserialize(buffer, offset);
     case GameCommandType::Attack:
         return AttackCommand::deserialize(buffer, offset);
+    case GameCommandType::PlaceBuilding:
+        return PlaceBuildingCommand::deserialize(buffer, offset);
     default:
         LOG_WARN("Unsupported GameCommand type received: {}", EnumUtils::toIntegral(type));
         return {};

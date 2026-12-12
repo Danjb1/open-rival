@@ -42,7 +42,12 @@ void WallComponent::onEntityFirstAddedToWorld(World*)
     }
 }
 
-int WallComponent::getBaseTxIndex(BuildingType buildingType) const
+int WallComponent::getTxIndex(BuildingType buildingType, WallVariant variant)
+{
+    return getBaseTxIndex(buildingType) + static_cast<int>(variant);
+}
+
+int WallComponent::getBaseTxIndex(BuildingType buildingType)
 {
     if (buildingType == BuildingType::TreeWall)
     {

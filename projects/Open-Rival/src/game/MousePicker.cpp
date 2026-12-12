@@ -5,6 +5,7 @@
 #include <cstdlib>  // abs
 
 #include "commands/GameCommand.h"
+#include "commands/PlaceBuildingCommand.h"
 #include "entity/Building.h"
 #include "entity/Entity.h"
 #include "entity/components/FlyerComponent.h"
@@ -12,6 +13,7 @@
 #include "entity/components/InteractionComponent.h"
 #include "entity/components/MovementComponent.h"
 #include "entity/components/OwnerComponent.h"
+#include "game/BuildingUtils.h"
 #include "game/MapUtils.h"
 #include "game/PlayerContext.h"
 #include "game/PlayerState.h"
@@ -94,6 +96,16 @@ void MousePicker::mouseUp(MouseButton button)
         int mouseX = mousePos.x;
         int mouseY = mousePos.y;
 
+        // Building placement (this continues until the building is placed, or placement is cancelled)
+        if (playerContext.getCurrentAction() == PlayerAction::PlaceBuilding)
+        {
+            if (viewport.contains(mouseX, mouseY))
+            {
+                tryPlaceBuilding();
+            }
+            return;
+        }
+
         // Abort if the mouse is outside the viewport
         if (!viewport.contains(mouseX, mouseY))
         {
@@ -123,7 +135,11 @@ void MousePicker::mouseUp(MouseButton button)
     }
     else if (button == MouseButton::Right)
     {
-        deselect();
+        // Exiting building placement should not affect the selection
+        if (playerContext.getCurrentAction() != PlayerAction::PlaceBuilding)
+        {
+            deselect();
+        }
         playerContext.setCurrentAction(PlayerAction::None);
     }
 }
@@ -541,6 +557,18 @@ void MousePicker::onTileClicked()
                 break;
             }
         }
+    }
+}
+
+void MousePicker::tryPlaceBuilding()
+{
+    const BuildingType buildingType = playerContext.getBuildingToPlace();
+    const MapNode& pos = playerContext.tileUnderMouse;
+    if (BuildingUtils::canPlaceBuilding(buildingType, pos, *world.getPassabilityMap()))
+    {
+        cmdInvoker.dispatchCommand(
+                std::make_shared<PlaceBuildingCommand>(playerStore.getLocalPlayerId(), buildingType, pos));
+        playerContext.setCurrentAction(PlayerAction::None);
     }
 }
 

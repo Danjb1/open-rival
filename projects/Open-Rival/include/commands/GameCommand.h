@@ -8,11 +8,14 @@
 
 namespace Rival {
 
+class EntityFactory;
+
 enum class GameCommandType : std::uint8_t
 {
     Invalid,
     Move,
-    Attack
+    Attack,
+    PlaceBuilding
 };
 
 /**
@@ -20,6 +23,8 @@ enum class GameCommandType : std::uint8_t
  */
 class GameCommandContext : public WorldStore
 {
+public:
+    virtual const EntityFactory& getEntityFactory() const = 0;
 };
 
 /**

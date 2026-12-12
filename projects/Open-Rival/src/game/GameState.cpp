@@ -32,13 +32,15 @@ GameState::GameState(Application& app,
         std::unordered_map<int, PlayerState> playerStates,
         std::unordered_map<int, ClientInfo> clients,
         int localPlayerId,
-        std::shared_ptr<std::mt19937> randomizer)
+        std::shared_ptr<std::mt19937> randomizer,
+        std::shared_ptr<const EntityFactory> entityFactory)
     : State(app)
     , localPlayerId(localPlayerId)
     , clients(std::move(clients))
     , playerStates(std::move(playerStates))
     , world(std::move(scenarioToMove))
     , randomizer(std::move(randomizer))
+    , entityFactory(std::move(entityFactory))
     , uiScale(app.getUIScale())
     , viewport(calculateViewport())
     , camera(0.0f,
@@ -392,6 +394,16 @@ void GameState::onMouseWheelEvent(const MouseWheelEvent& evt)
 World& GameState::getWorld()
 {
     return *world;
+}
+
+const EntityFactory& GameState::getEntityFactory() const
+{
+    return *entityFactory;
+}
+
+int GameState::getLocalPlayerId() const
+{
+    return localPlayerId;
 }
 
 const PlayerState& GameState::getLocalPlayerState() const

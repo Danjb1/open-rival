@@ -30,6 +30,17 @@ void PlayerContext::setCurrentAction(PlayerAction newAction)
     {
         dragSelect.reset();
     }
+
+    if (newAction != PlayerAction::PlaceBuilding)
+    {
+        buildingToPlace = BuildingType::Invalid;
+    }
+}
+
+void PlayerContext::startBuildingPlacement(BuildingType buildingType)
+{
+    setCurrentAction(PlayerAction::PlaceBuilding);
+    buildingToPlace = buildingType;
 }
 
 std::set<int> PlayerContext::getSelectedEntityIds() const

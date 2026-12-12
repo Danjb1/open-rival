@@ -84,6 +84,7 @@ private:
 
     void onEntityClicked(std::shared_ptr<Entity> clickedEntity);
     void onTileClicked();
+    void tryPlaceBuilding();
 
     const HitboxComponent* getHitboxForEntity(const Entity& e) const;
 

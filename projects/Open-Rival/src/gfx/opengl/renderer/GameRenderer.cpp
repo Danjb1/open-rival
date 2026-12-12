@@ -48,6 +48,7 @@ GameRenderer::GameRenderer(const GameState& game,
     , entityRenderer(res, playerContext, playerStore)
     , entityOverlayRenderer(res, playerContext)
     , dragSelectRenderer(playerContext)
+    , buildingPlacementRenderer(res, playerContext, playerStore)
 {
 }
 
@@ -142,6 +143,7 @@ void GameRenderer::renderGameOverlays(const glm::mat4& viewProjMatrix)
     glUniformMatrix4fv(Shaders::indexedTextureShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
     glUniform1f(Shaders::indexedTextureShader.transparentIndex, -1);  // Disable transparency
     entityOverlayRenderer.renderTextures();
+    buildingPlacementRenderer.render(*world.getPassabilityMap());
 }
 
 void GameRenderer::renderFramebuffer(int srcWidth, int srcHeight) const

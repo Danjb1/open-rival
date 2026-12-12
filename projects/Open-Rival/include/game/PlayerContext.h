@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "entity/Entity.h"
+#include "game/BuildingType.h"
 #include "game/MapUtils.h"
 #include "utils/EntityUtils.h"
 
@@ -32,7 +33,8 @@ enum class PlayerAction : std::uint8_t
 {
     None,
     DragSelect,
-    Attack
+    Attack,
+    PlaceBuilding
 };
 
 /** Data relating to the current selection and actions of the local player. */
@@ -49,6 +51,15 @@ struct PlayerContext
         return currentAction;
     }
 
+    /** Enters building placement mode. */
+    void startBuildingPlacement(BuildingType buildingType);
+
+    /** Gets the type of building being placed, or `BuildingType::Invalid` if not in building placement mode. */
+    BuildingType getBuildingToPlace() const
+    {
+        return buildingToPlace;
+    }
+
     std::set<int> getSelectedEntityIds() const;
     std::vector<int> getSelectedEntityIdsVector() const;
     std::weak_ptr<Entity> getFirstSelectedEntity() const;
@@ -56,6 +67,7 @@ struct PlayerContext
 
 private:
     PlayerAction currentAction = PlayerAction::None;
+    BuildingType buildingToPlace = BuildingType::Invalid;
 };
 
 }  // namespace Rival

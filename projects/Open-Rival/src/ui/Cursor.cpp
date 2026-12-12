@@ -20,6 +20,12 @@ CursorDef Cursor::getCurrentCursor(const PlayerStore& playerStore, const PlayerC
         return dragSelect;
     }
 
+    // Building placement (the building itself shows what will happen on click)
+    if (currentMode == PlayerAction::PlaceBuilding)
+    {
+        return arrow;
+    }
+
     // See if we have any units selected.
     // We only care about 1 of the selected entities; doesn't matter which.
     const auto selectedEntity = playerContext.getFirstSelectedEntity().lock();

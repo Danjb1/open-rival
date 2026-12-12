@@ -89,6 +89,24 @@ void GameState::buildImGui()
     };
 
     /*
+     * Buildings
+     */
+
+    auto buildBuildingsMenu = [&]() {
+        if (ImGui::Button("Place building"))
+        {
+            playerContext.startBuildingPlacement(BuildingType::Castle);
+        }
+
+        if (ImGui::Button("Place wall"))
+        {
+            playerContext.startBuildingPlacement(BuildingType::Wall);
+        }
+
+        ImGui::EndTabItem();
+    };
+
+    /*
      * Assemble the menu!
      */
 
@@ -102,6 +120,11 @@ void GameState::buildImGui()
         if (ImGui::BeginTabItem("Fog"))
         {
             buildFogMenu();
+        }
+
+        if (ImGui::BeginTabItem("Buildings"))
+        {
+            buildBuildingsMenu();
         }
 
         ImGui::EndTabBar();

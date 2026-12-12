@@ -31,6 +31,7 @@ class PlayerStore
 {
 public:
     virtual int getNumPlayers() const = 0;
+    virtual int getLocalPlayerId() const = 0;
     virtual const PlayerState& getLocalPlayerState() const = 0;
     virtual const PlayerState* getPlayerState(int playerId) const = 0;
     virtual bool isLocalPlayer(int playerId) const = 0;

@@ -28,7 +28,7 @@ static constexpr int entityHeightPx = 128;
 
 // Offset applied to align an Entity's sprite correctly within a tile,
 // in pixels.
-static constexpr int entityDrawOffsetX = -34;
+static constexpr int entityDrawOffsetX = -32;
 static constexpr int entityDrawOffsetY = -89;
 
 // Size of the hitbox sprites, in pixels.
