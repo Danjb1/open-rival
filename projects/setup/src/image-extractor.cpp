@@ -450,8 +450,7 @@ void extractImages(std::string inputFile, std::string outputDir)
         // It seems like the original game used 64x64px images everywhere.
         // For simplicity, we do the same, with a couple of exceptions for images that can be smaller.
         const bool isHitbox = i >= 612 && i <= 619;
-        const bool isMovementIndicator = i >= 676 && i <= 681;
-        if (!isHitbox && !isMovementIndicator && w < 64)
+        if (!isHitbox && w < 64)
         {
             w = h = 64;
         }
