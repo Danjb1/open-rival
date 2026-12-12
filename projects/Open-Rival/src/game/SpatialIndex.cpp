@@ -28,7 +28,6 @@ void SpatialIndex::addEntity(const SpatialEntity& entity)
 
     entities.emplace(entity.id, entity);
     chunk->addEntity(entity.id);
-    // TODO: Consider adding big entities to multiple chunks
 }
 
 void SpatialIndex::removeEntity(int entityId)
@@ -97,13 +96,32 @@ void SpatialIndex::moveEntity(int entityId, const MapNode& newPos)
 
 std::vector<int> SpatialIndex::getEntitiesAt(const MapNode& pos) const
 {
-    const Chunk* chunk = getChunkAt(pos);
-    if (!chunk)
+    if (!getChunkAt(pos))
     {
+        // Out of bounds
         return {};
     }
 
     std::vector<int> foundEntityIds;
+    findEntitiesPositionedAt(pos, /* bigOnly = */ false, foundEntityIds);
+
+    // Big entities also cover the tiles to the north-west, north and north-east of their own position (see
+    // PassabilityComponent). So, any big entity covering this tile must be positioned in the opposite direction.
+    for (Facing dir : { Facing::SouthEast, Facing::South, Facing::SouthWest })
+    {
+        findEntitiesPositionedAt(MapUtils::moveInDirection(pos, dir, 1), /* bigOnly = */ true, foundEntityIds);
+    }
+
+    return foundEntityIds;
+}
+
+void SpatialIndex::findEntitiesPositionedAt(const MapNode& pos, bool bigOnly, std::vector<int>& foundEntityIds) const
+{
+    const Chunk* chunk = getChunkAt(pos);
+    if (!chunk)
+    {
+        return;
+    }
 
     auto chunkEntityIds = chunk->getEntityIds();
     for (int entityId : chunkEntityIds)
@@ -117,13 +135,11 @@ std::vector<int> SpatialIndex::getEntitiesAt(const MapNode& pos) const
         }
 
         const SpatialEntity& entity = iter->second;
-        if (entity.pos == pos)
+        if (entity.pos == pos && (entity.isBig || !bigOnly))
         {
             foundEntityIds.push_back(entityId);
         }
     }
-
-    return foundEntityIds;
 }
 
 std::vector<int> SpatialIndex::getEntitiesInRadius(const MapNode& pos, int radius) const

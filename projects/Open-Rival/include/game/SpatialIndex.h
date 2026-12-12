@@ -48,7 +48,8 @@ public:
      * This must be called for every movement, otherwise the spatial index will be incorrect! */
     void moveEntity(int entityId, const MapNode& newPos);
 
-    /** Gets the IDs of all Entities occupying the given tile. */
+    /** Gets the IDs of all Entities occupying the given tile.
+     * This includes big Entities (e.g. buildings) that are positioned at a neighboring tile but cover this one. */
     std::vector<int> getEntitiesAt(const MapNode& pos) const;
 
     /** Gets the IDs of all Entities within a radius of the given tile. */
@@ -66,6 +67,9 @@ private:
     private:
         std::unordered_set<int> entityIds;
     };
+
+    /** Finds Entities whose own position is exactly the given tile, and appends their IDs to `foundEntityIds`. */
+    void findEntitiesPositionedAt(const MapNode& pos, bool bigOnly, std::vector<int>& foundEntityIds) const;
 
     Chunk* getChunk(int chunkX, int chunkY);
     const Chunk* getChunk(int chunkX, int chunkY) const;

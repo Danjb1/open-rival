@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 
-#include <algorithm>  // std::any_of
+#include <algorithm>  // std::any_of, std::count
 
 #include "game/SpatialIndex.h"
 
@@ -105,6 +105,78 @@ SCENARIO("Entities can be moved within a SpatialIndex", "[spatialIndex]")
             THEN("the Entity can be retrieved using the new location")
             {
                 REQUIRE(spatialIndex.getEntitiesAt(newPos).size() == 1);
+            }
+        }
+    }
+}
+
+SCENARIO("Big Entities can be retrieved from any tile they cover", "[spatialIndex]")
+{
+    // Checks that the Entity is found exactly once at each covered tile, and at no other tile on the map
+    const auto requireCoversOnly = [](const SpatialIndex& spatialIndex, const std::vector<MapNode>& coveredTiles) {
+        for (int y = 0; y < 64; ++y)
+        {
+            for (int x = 0; x < 64; ++x)
+            {
+                const MapNode tile { x, y };
+                const std::size_t expectedCount = std::count(coveredTiles.cbegin(), coveredTiles.cend(), tile);
+                CAPTURE(tile);
+                REQUIRE(spatialIndex.getEntitiesAt(tile).size() == expectedCount);
+            }
+        }
+    };
+
+    GIVEN("A SpatialIndex")
+    {
+        SpatialIndex spatialIndex(64, 64);
+
+        WHEN("a big Entity is added at an upper tile, in the corner of a chunk")
+        {
+            spatialIndex.addEntity({ 0, { 8, 8 }, /* isBig = */ true });
+
+            THEN("it is found at every tile it covers, including those in neighboring chunks")
+            {
+                requireCoversOnly(spatialIndex, { { 8, 8 }, { 7, 7 }, { 8, 7 }, { 9, 7 } });
+            }
+        }
+
+        WHEN("a big Entity is added at a lower tile, in the corner of a chunk")
+        {
+            spatialIndex.addEntity({ 0, { 15, 8 }, /* isBig = */ true });
+
+            THEN("it is found at every tile it covers, including those in neighboring chunks")
+            {
+                requireCoversOnly(spatialIndex, { { 15, 8 }, { 14, 8 }, { 15, 7 }, { 16, 8 } });
+            }
+
+            AND_WHEN("it is moved")
+            {
+                spatialIndex.moveEntity(0, { 20, 20 });
+
+                THEN("it is only found at the tiles it now covers")
+                {
+                    requireCoversOnly(spatialIndex, { { 20, 20 }, { 19, 19 }, { 20, 19 }, { 21, 19 } });
+                }
+            }
+
+            AND_WHEN("it is removed")
+            {
+                spatialIndex.removeEntity(0);
+
+                THEN("it is no longer found at any tile")
+                {
+                    requireCoversOnly(spatialIndex, {});
+                }
+            }
+        }
+
+        WHEN("a small Entity is added")
+        {
+            spatialIndex.addEntity({ 0, { 8, 8 } });
+
+            THEN("it is only found at its own tile")
+            {
+                requireCoversOnly(spatialIndex, { { 8, 8 } });
             }
         }
     }

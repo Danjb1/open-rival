@@ -6,7 +6,6 @@
 
 ### Building Selection
 
-- Support clicking on *any* tile that the building occupies
 - Separate HitboxComponent and MouseHandlerComponent
 - Play a sound when a building is selected
 - Show selected building name / portrait in UI
