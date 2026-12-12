@@ -30,7 +30,7 @@
 
 ### Combat
 
-- Units should automatically target nearby enemies
+- Units should automatically target nearby enemies (using proximity listeners)
     - Respect "Fighting Area" - do not wander too far
 - Units should rest when idle (approx. 200 health in 30 seconds)
 - Allow attacking buildings

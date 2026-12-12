@@ -3,6 +3,7 @@
 #include <algorithm>  // std::max, std::min, std::sort
 #include <utility>    // std::as_const
 
+#include "game/ProximityListener.h"
 #include "utils/LogUtils.h"
 
 namespace Rival {
@@ -174,6 +175,70 @@ std::vector<int> SpatialIndex::getEntitiesInRadius(const MapNode& pos, int radiu
     return foundEntityIds;
 }
 
+void SpatialIndex::addProximityListener(std::weak_ptr<ProximityListener> listener, const MapNode& pos, int radius)
+{
+    if (listener.expired())
+    {
+        return;
+    }
+
+    removeProximityListener(listener);
+
+    proximityAreas[listener] = { pos, radius };
+    for (Chunk* chunk : getChunksInRadius(pos, radius))
+    {
+        chunk->proximityListeners.emplace(listener);
+    }
+}
+
+void SpatialIndex::removeProximityListener(std::weak_ptr<ProximityListener> listener)
+{
+    const auto iter = proximityAreas.find(listener);
+    if (iter == proximityAreas.cend())
+    {
+        return;
+    }
+
+    const ProximityArea& area = iter->second;
+    for (Chunk* chunk : getChunksInRadius(area.pos, area.radius))
+    {
+        chunk->proximityListeners.erase(listener);
+    }
+    proximityAreas.erase(iter);
+}
+
+void SpatialIndex::emitProximityEvent(int entityId)
+{
+    const auto entityIter = entities.find(entityId);
+    if (entityIter == entities.cend())
+    {
+        return;
+    }
+
+    // Take a copy, in case a listener causes the Entity to be moved or removed
+    const MapNode entityPos = entityIter->second.pos;
+
+    Chunk* chunk = getChunkAt(entityPos);
+    if (!chunk)
+    {
+        return;
+    }
+
+    chunk->proximityListeners.forEach([&](std::shared_ptr<ProximityListener> listener) {
+        const auto areaIter = proximityAreas.find(listener);
+        if (areaIter == proximityAreas.cend())
+        {
+            return;
+        }
+
+        const ProximityArea& area = areaIter->second;
+        if (MapUtils::getLogicalDistance(entityPos, area.pos) <= area.radius)
+        {
+            listener->onProximityEvent(entityId);
+        }
+    });
+}
+
 SpatialIndex::Chunk* SpatialIndex::getChunk(int chunkX, int chunkY)
 {
     // Reuse the const implementation
@@ -204,6 +269,17 @@ const SpatialIndex::Chunk* SpatialIndex::getChunkAt(const MapNode& pos) const
         return nullptr;
     }
     return getChunk(pos.x / chunkWidth, pos.y / chunkHeight);
+}
+
+std::vector<SpatialIndex::Chunk*> SpatialIndex::getChunksInRadius(const MapNode& pos, int radius)
+{
+    // Reuse the const implementation
+    std::vector<Chunk*> foundChunks;
+    for (const Chunk* chunk : std::as_const(*this).getChunksInRadius(pos, radius))
+    {
+        foundChunks.push_back(const_cast<Chunk*>(chunk));
+    }
+    return foundChunks;
 }
 
 std::vector<const SpatialIndex::Chunk*> SpatialIndex::getChunksInRadius(const MapNode& pos, int radius) const

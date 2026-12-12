@@ -1,8 +1,10 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <memory>
+#include <vector>
 
 #include "entity/Unit.h"
+#include "game/ProximityListener.h"
 #include "game/World.h"
 #include "utils/EntityTestUtils.h"
 
@@ -116,6 +118,83 @@ SCENARIO("Entities cannot be added outside the World", "[world]")
             THEN("it is added")
             {
                 REQUIRE(world.getEntities().size() == 1);
+            }
+        }
+    }
+}
+
+/** ProximityListener that records the position of each Entity at the time of the event. */
+class TestProximityListener final : public ProximityListener
+{
+public:
+    TestProximityListener(const World& world)
+        : world(world)
+    {
+    }
+
+    void onProximityEvent(int entityId) override
+    {
+        const Entity* entity = world.getEntity(entityId);
+        REQUIRE(entity);
+        REQUIRE(entity->getId() == entityId);
+        positions.push_back(entity->getPos());
+    }
+
+    std::vector<MapNode> positions;
+
+private:
+    const World& world;
+};
+
+SCENARIO("Listeners are notified when Entities are added or moved nearby", "[world]")
+{
+    GIVEN("A World with a proximity listener")
+    {
+        World world(20, 20, false);
+        auto listener = std::make_shared<TestProximityListener>(world);
+        world.addProximityListener(listener, { 5, 5 }, 2);
+
+        WHEN("an Entity is added within the radius")
+        {
+            world.addEntity(EntityTestUtils::makeUnit(), 5, 6);
+
+            THEN("the listener is notified, and the Entity is already initialized")
+            {
+                REQUIRE(listener->positions == std::vector<MapNode> { { 5, 6 } });
+            }
+        }
+
+        WHEN("an Entity is added outside the radius")
+        {
+            std::shared_ptr<Unit> entity = EntityTestUtils::makeUnit();
+            world.addEntity(entity, 15, 15);
+
+            THEN("the listener is not notified")
+            {
+                REQUIRE(listener->positions.empty());
+            }
+
+            AND_WHEN("the Entity moves into, within, and out of the radius")
+            {
+                entity->setPos({ 5, 6 });
+                entity->setPos({ 5, 5 });
+                entity->setPos({ 15, 15 });
+
+                THEN("the listener is notified of each position within the radius")
+                {
+                    REQUIRE(listener->positions == std::vector<MapNode> { { 5, 6 }, { 5, 5 } });
+                }
+            }
+        }
+
+        WHEN("the listener is removed")
+        {
+            world.removeProximityListener(listener);
+            world.addEntity(EntityTestUtils::makeUnit(), 5, 5);
+
+            THEN("it is not notified")
+            {
+                REQUIRE(listener->positions.empty());
             }
         }
     }

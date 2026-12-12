@@ -250,6 +250,7 @@ set(OPEN_RIVAL_HEADERS
     include/game/PlayerContext.h
     include/game/PlayerState.h
     include/game/ProjectileDef.h
+    include/game/ProximityListener.h
     include/game/Race.h
     include/game/SpatialIndex.h
     include/game/Tile.h

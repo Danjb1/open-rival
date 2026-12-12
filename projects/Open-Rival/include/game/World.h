@@ -16,6 +16,7 @@
 namespace Rival {
 
 class Entity;
+class ProximityListener;
 
 /**
  * An Entity that is waiting to be added to the map.
@@ -161,8 +162,14 @@ public:
      */
     std::weak_ptr<const Entity> getEntityWeak(int id) const;
 
-    /** This should be called whenever an Entity moves, to update the spatial index. */
+    /** This should be called whenever an Entity moves, to update the spatial index and notify nearby listeners. */
     void onEntityMoved(int entityId, const MapNode& newPos);
+
+    /** See `SpatialIndex::addProximityListener`. */
+    void addProximityListener(std::weak_ptr<ProximityListener> listener, const MapNode& pos, int radius);
+
+    /** See `SpatialIndex::removeProximityListener`. */
+    void removeProximityListener(std::weak_ptr<ProximityListener> listener);
 
     PassabilityMap* getPassabilityMap()
     {

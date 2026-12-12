@@ -99,6 +99,7 @@ void World::addEntity(std::shared_ptr<Entity> entity, const MapNode& pos)
     entitiesById[nextId] = entity;
     spatialIndex.addEntity({ nextId, pos, entity->isBig() });
     entity->addedToWorld(this, nextId, pos);
+    spatialIndex.emitProximityEvent(nextId);
     ++nextId;
 }
 
@@ -263,6 +264,17 @@ std::weak_ptr<const Entity> World::getEntityWeak(int id) const
 void World::onEntityMoved(int entityId, const MapNode& newPos)
 {
     spatialIndex.moveEntity(entityId, newPos);
+    spatialIndex.emitProximityEvent(entityId);
+}
+
+void World::addProximityListener(std::weak_ptr<ProximityListener> listener, const MapNode& pos, int radius)
+{
+    spatialIndex.addProximityListener(listener, pos, radius);
+}
+
+void World::removeProximityListener(std::weak_ptr<ProximityListener> listener)
+{
+    spatialIndex.removeProximityListener(listener);
 }
 
 int Rival::World::getWidth() const

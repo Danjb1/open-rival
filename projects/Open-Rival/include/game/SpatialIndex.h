@@ -1,13 +1,17 @@
 #pragma once
 
+#include <map>
 #include <memory>
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
 #include "game/MapUtils.h"
+#include "utils/CollectionUtils.h"
 
 namespace Rival {
+
+class ProximityListener;
 
 /** Simplified Entity representation used by SpatialIndex. */
 class SpatialEntity
@@ -58,7 +62,26 @@ public:
     /** Gets the IDs of all Entities within a radius of the given tile. */
     std::vector<int> getEntitiesInRadius(const MapNode& pos, int radius) const;
 
+    /** Registers a listener to be notified of Entities within a radius of the given tile.
+     * If the listener is already registered, its previous position and radius are replaced. */
+    void addProximityListener(std::weak_ptr<ProximityListener> listener, const MapNode& pos, int radius);
+
+    /** Unregisters a listener. This should be called before the listener is destroyed. */
+    void removeProximityListener(std::weak_ptr<ProximityListener> listener);
+
+    /** Notifies all listeners that have the given Entity within their radius.
+     * This must be called whenever an Entity spawns or moves. It is not called automatically, because Entities added
+     * to the spatial index may not be fully initialized. */
+    void emitProximityEvent(int entityId);
+
 private:
+    /** The area that a ProximityListener is interested in. */
+    struct ProximityArea
+    {
+        MapNode pos;
+        int radius = 0;
+    };
+
     /** A section of the map. */
     class Chunk
     {
@@ -66,6 +89,10 @@ private:
         void addEntity(int entityId);
         void removeEntity(int entityId);
         std::vector<int> getEntityIds() const;
+
+    public:
+        /** Listeners whose area may overlap this chunk. */
+        WeakPtrSet<ProximityListener> proximityListeners;
 
     private:
         std::unordered_set<int> entityIds;
@@ -78,6 +105,7 @@ private:
     const Chunk* getChunk(int chunkX, int chunkY) const;
     Chunk* getChunkAt(const MapNode& pos);
     const Chunk* getChunkAt(const MapNode& pos) const;
+    std::vector<Chunk*> getChunksInRadius(const MapNode& pos, int radius);
     std::vector<const Chunk*> getChunksInRadius(const MapNode& pos, int radius) const;
 
 private:
@@ -90,6 +118,10 @@ private:
     int numChunksY;
     std::vector<Chunk> chunks;
     std::unordered_map<int, SpatialEntity> entities;
+
+    /** Areas of all registered listeners.
+     * This serves purely as a lookup and should not be iterated over, as that would not be deterministic. */
+    std::map<std::weak_ptr<ProximityListener>, ProximityArea, std::owner_less<>> proximityAreas;
 };
 
 }  // namespace Rival

@@ -1,7 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>  // std::any_of, std::count
+#include <functional>
+#include <memory>
+#include <vector>
 
+#include "game/ProximityListener.h"
 #include "game/SpatialIndex.h"
 
 using namespace Rival;
@@ -302,6 +306,117 @@ SCENARIO("SpatialIndex handles positions near or beyond the edge of the map", "[
             {
                 REQUIRE(spatialIndex.getEntitiesAt({ -1, 0 }).empty());
                 REQUIRE(spatialIndex.getEntitiesInRadius({ 0, 0 }, 1).size() == 1);
+            }
+        }
+    }
+}
+
+/** ProximityListener that records the events it receives. */
+class TestProximityListener final : public ProximityListener
+{
+public:
+    void onProximityEvent(int entityId) override
+    {
+        entityIds.push_back(entityId);
+        if (callback)
+        {
+            callback();
+        }
+    }
+
+    std::vector<int> entityIds;
+    std::function<void()> callback;
+};
+
+SCENARIO("SpatialIndex notifies listeners of nearby Entities", "[spatialIndex]")
+{
+    GIVEN("A SpatialIndex with a listener whose radius spans multiple chunks")
+    {
+        SpatialIndex spatialIndex(64, 64);
+        const MapNode listenerPos { 8, 8 };
+        constexpr int radius = 3;
+
+        auto listener = std::make_shared<TestProximityListener>();
+        spatialIndex.addProximityListener(listener, listenerPos, radius);
+
+        WHEN("an event is emitted for an Entity at each tile")
+        {
+            spatialIndex.addEntity({ 0, { 0, 0 } });
+
+            THEN("the listener is notified exactly once for each tile in its radius, and no others")
+            {
+                for (int y = 0; y < 64; ++y)
+                {
+                    for (int x = 0; x < 64; ++x)
+                    {
+                        const MapNode tile { x, y };
+                        listener->entityIds.clear();
+                        spatialIndex.moveEntity(0, tile);
+                        spatialIndex.emitProximityEvent(0);
+
+                        const bool isInRadius = MapUtils::getLogicalDistance(tile, listenerPos) <= radius;
+                        CAPTURE(tile);
+                        REQUIRE(listener->entityIds == (isInRadius ? std::vector<int> { 0 } : std::vector<int> {}));
+                    }
+                }
+            }
+        }
+
+        WHEN("the listener is registered again with a different position")
+        {
+            spatialIndex.addProximityListener(listener, { 40, 40 }, radius);
+
+            spatialIndex.addEntity({ 0, listenerPos });
+            spatialIndex.emitProximityEvent(0);
+            spatialIndex.addEntity({ 1, { 40, 40 } });
+            spatialIndex.emitProximityEvent(1);
+
+            THEN("it is only notified of Entities near the new position")
+            {
+                REQUIRE(listener->entityIds == std::vector<int> { 1 });
+            }
+        }
+
+        WHEN("the listener is removed")
+        {
+            spatialIndex.removeProximityListener(listener);
+            spatialIndex.addEntity({ 0, listenerPos });
+            spatialIndex.emitProximityEvent(0);
+
+            THEN("it is not notified")
+            {
+                REQUIRE(listener->entityIds.empty());
+            }
+        }
+
+        WHEN("the listener removes itself, and another listener, when notified")
+        {
+            auto otherListener = std::make_shared<TestProximityListener>();
+            spatialIndex.addProximityListener(otherListener, listenerPos, radius);
+            listener->callback = [&]() {
+                spatialIndex.removeProximityListener(listener);
+                spatialIndex.removeProximityListener(otherListener);
+            };
+
+            spatialIndex.addEntity({ 0, listenerPos });
+            spatialIndex.emitProximityEvent(0);
+            spatialIndex.emitProximityEvent(0);
+
+            THEN("neither listener is notified again")
+            {
+                REQUIRE(listener->entityIds.size() == 1);
+                REQUIRE(otherListener->entityIds.empty());
+            }
+        }
+
+        WHEN("the listener has been destroyed")
+        {
+            listener.reset();
+            spatialIndex.addEntity({ 0, listenerPos });
+
+            THEN("emitting an event has no effect")
+            {
+                REQUIRE_NOTHROW(spatialIndex.emitProximityEvent(0));
             }
         }
     }
