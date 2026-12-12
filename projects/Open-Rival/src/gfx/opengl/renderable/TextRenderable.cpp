@@ -185,6 +185,7 @@ void TextRenderable::setText(const std::vector<TextSpan>& spans, const TextPrope
                         { startIndex, startIndex + 1, startIndex + 2, startIndex + 2, startIndex + 3, startIndex });
 
                 penX += charData->advance * glyphScale;
+
                 ++numCharsAdded;
             }
         }

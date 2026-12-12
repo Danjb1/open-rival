@@ -75,6 +75,7 @@ class Entity : public std::enable_shared_from_this<Entity>
 public:
     virtual ~Entity() = default;
 
+    virtual std::string getName() const = 0;
     virtual std::string getDebugName() const = 0;
 
     /**

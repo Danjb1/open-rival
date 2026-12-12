@@ -29,6 +29,7 @@ public:
     {
     }
 
+    std::string getName() const override;
     std::string getDebugName() const override;
 
     void addListener(std::weak_ptr<EffectListener> listener);

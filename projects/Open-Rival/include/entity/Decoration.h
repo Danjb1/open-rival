@@ -16,6 +16,7 @@ public:
     {
     }
 
+    std::string getName() const override;
     std::string getDebugName() const override;
 };
 

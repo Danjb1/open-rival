@@ -158,16 +158,16 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
 
 std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& buildingPlacement) const
 {
-    // Create Building
-    const BuildingType buildingType = getBuildingType(buildingPlacement.type);
-    std::shared_ptr<Building> building = std::make_shared<Building>(buildingType);
-
     // Find the BuildingDef
+    const BuildingType buildingType = getBuildingType(buildingPlacement.type);
     const BuildingDef* buildingDef = resources.getBuildingDef(buildingType);
     if (!buildingDef)
     {
         throw std::runtime_error("No building definition found for " + std::to_string(buildingPlacement.type));
     }
+
+    // Create Building
+    std::shared_ptr<Building> building = std::make_shared<Building>(buildingType, buildingDef->name);
 
     // HealthComponent
     building->attach(std::make_shared<HealthComponent>(buildingPlacement.hitpoints));
@@ -199,6 +199,9 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& b
 
     // BuildingInteractionComponent
     building->attach(std::make_shared<BuildingInteractionComponent>());
+
+    // PortraitComponent
+    building->attach(std::make_shared<PortraitComponent>(buildingDef->portraitId));
 
     return building;
 }

@@ -4,6 +4,12 @@
 
 namespace Rival {
 
+std::string Effect::getName() const
+{
+    // This is never displayed in-game
+    return getDebugName();
+}
+
 std::string Effect::getDebugName() const
 {
     return "[Effect] " + effectDef.texture + " (" + std::to_string(id) + ")";

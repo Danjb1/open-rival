@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <utility>
+
 #include "entity/Entity.h"
 #include "game/BuildingType.h"
 
@@ -12,12 +15,14 @@ public:
     static constexpr EntityType staticEntityType = EntityType::Building;
 
 public:
-    Building(BuildingType type)
+    Building(BuildingType type, std::string name)
         : Entity(staticEntityType, /* isBig = */ !isWall(type))
         , type(type)
+        , name(std::move(name))
     {
     }
 
+    std::string getName() const override;
     std::string getDebugName() const override;
 
     BuildingType getBuildingType() const
@@ -32,6 +37,7 @@ private:
 
 private:
     BuildingType type;
+    std::string name;
 };
 
 }  // namespace Rival

@@ -468,7 +468,7 @@ SCENARIO("Clicking an enemy building attacks it", "[mouse-picker]")
         world.addEntity(unit, 10, 10);
         playerContext.weakSelectedEntities = { unit };
 
-        auto building = std::make_shared<Building>(BuildingType::Castle);
+        auto building = std::make_shared<Building>(BuildingType::Castle, "Castle");
         building->attach(std::make_shared<OwnerComponent>(1));
         building->attach(std::make_shared<BuildingInteractionComponent>());
         world.addEntity(building, 4, 4);

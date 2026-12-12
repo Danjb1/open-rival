@@ -4,6 +4,11 @@
 
 namespace Rival {
 
+std::string Building::getName() const
+{
+    return name;
+}
+
 std::string Building::getDebugName() const
 {
     return std::string(magic_enum::enum_name(type)) + " (" + std::to_string(id) + ")";

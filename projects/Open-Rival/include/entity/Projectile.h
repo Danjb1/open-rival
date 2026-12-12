@@ -17,6 +17,7 @@ public:
 public:
     Projectile(AttackDef attackDef);
 
+    std::string getName() const override;
     std::string getDebugName() const override;
 
     const AttackDef* getAttackDef() const

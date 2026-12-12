@@ -16,6 +16,11 @@
 
 namespace Rival {
 
+std::string Unit::getName() const
+{
+    return name;
+}
+
 std::string Unit::getDebugName() const
 {
     return name + " (" + std::to_string(id) + ")";

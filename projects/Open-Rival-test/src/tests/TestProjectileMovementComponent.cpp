@@ -22,7 +22,7 @@ SCENARIO("Projectiles damage buildings", "[components][projectile-movement-compo
     {
         World world(10, 10, false);
 
-        auto building = std::make_shared<Building>(BuildingType::Castle);
+        auto building = std::make_shared<Building>(BuildingType::Castle, "Castle");
         building->attach(std::make_shared<HealthComponent>(100));
         world.addEntity(building, 4, 4);
 

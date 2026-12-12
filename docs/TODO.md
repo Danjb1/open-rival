@@ -8,7 +8,7 @@
 
 - Play a sound when a building is selected
     - Create a BuildingVoiceComponent?
-- Show selected building name / portrait in UI
+- Don't allow attacking when a building is selected
 
 ### Training Units
 

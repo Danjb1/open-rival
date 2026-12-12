@@ -10,6 +10,12 @@ Projectile::Projectile(AttackDef attackDef)
 {
 }
 
+std::string Projectile::getName() const
+{
+    // This is never displayed in-game
+    return getDebugName();
+}
+
 std::string Projectile::getDebugName() const
 {
     return "[Projectile] " + attackDef.name + " (" + std::to_string(id) + ")";

@@ -74,6 +74,7 @@ public:
     }
 
     // Begin Entity override
+    std::string getName() const override;
     std::string getDebugName() const override;
     void onReady() override;
     void onDestroy() override;
@@ -111,11 +112,6 @@ public:
     UnitType getUnitType() const
     {
         return type;
-    }
-
-    const std::string& getName() const
-    {
-        return name;
     }
 
     /** Gets the y-offset (pixels) of flying units.

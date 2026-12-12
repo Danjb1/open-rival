@@ -27,6 +27,11 @@ public:
     {
     }
 
+    std::string getName() const override
+    {
+        return "test";
+    }
+
     std::string getDebugName() const override
     {
         return "test";

@@ -266,13 +266,7 @@ bool GameInterface::isNameVisible(std::string& outName) const
         return false;
     }
 
-    Unit* unit = selectedEntity->as<Unit>();
-    if (!unit)
-    {
-        return false;
-    }
-
-    outName = unit->getName();
+    outName = selectedEntity->getName();
     return true;
 }
 
