@@ -4,8 +4,11 @@
 #include <unordered_map>
 
 #include "commands/GameCommand.h"
+#include "entity/Building.h"
 #include "entity/Unit.h"
-#include "entity/components/MouseHandlerComponent.h"
+#include "entity/components/BuildingInteractionComponent.h"
+#include "entity/components/HitboxComponent.h"
+#include "entity/components/OwnerComponent.h"
 #include "game/MousePicker.h"
 #include "game/PlayerContext.h"
 #include "game/PlayerState.h"
@@ -69,6 +72,20 @@ class DummyGameCommandInvoker : public GameCommandInvoker
 {
 public:
     void dispatchCommand(std::shared_ptr<GameCommand>) override {}
+};
+
+/** Remembers the last command that was dispatched. */
+class RecordingGameCommandInvoker : public GameCommandInvoker
+{
+public:
+    virtual ~RecordingGameCommandInvoker() = default;
+
+    void dispatchCommand(std::shared_ptr<GameCommand> command) override
+    {
+        lastCommand = command;
+    }
+
+    std::shared_ptr<GameCommand> lastCommand;
 };
 
 const int viewportWidth = 800;
@@ -388,9 +405,9 @@ SCENARIO("Mouse picker should detect units under the mouse", "[mouse-picker]")
     PlayerContext playerContext;
     Input input;
 
-    // Add a Unit with a MouseHandlerComponent
+    // Add a Unit with a HitboxComponent
     std::shared_ptr<Unit> e = EntityTestUtils::makeUnit();
-    e->attach(std::make_shared<MouseHandlerComponent>(40, 40));
+    e->attach(std::make_shared<HitboxComponent>(40, 40));
     cleanWorld.addEntity(e, 4, 4);
 
     // Create a pixel-perfect Camera
@@ -429,6 +446,45 @@ SCENARIO("Mouse picker should detect units under the mouse", "[mouse-picker]")
             {
                 REQUIRE(entity);
                 REQUIRE(entity->getId() == 0);
+            }
+        }
+    }
+}
+
+SCENARIO("Clicking an enemy building attacks it", "[mouse-picker]")
+{
+    World world(50, 50, false);
+    PlayerContext playerContext;
+    Input input;
+    RecordingGameCommandInvoker recordingInvoker;
+
+    float width = RenderUtils::pxToCamera_X(static_cast<float>(viewportWidth));
+    Camera camera(0.0f, 0.0f, width, width / aspectRatio, world);
+    MousePicker mousePicker(camera, viewport, world, playerContext, playerStore, recordingInvoker, input);
+
+    GIVEN("a selected unit and an enemy building")
+    {
+        std::shared_ptr<Unit> unit = EntityTestUtils::makeUnit();
+        world.addEntity(unit, 10, 10);
+        playerContext.weakSelectedEntities = { unit };
+
+        auto building = std::make_shared<Building>(BuildingType::Castle);
+        building->attach(std::make_shared<OwnerComponent>(1));
+        building->attach(std::make_shared<BuildingInteractionComponent>());
+        world.addEntity(building, 4, 4);
+
+        WHEN("the building is clicked")
+        {
+            setMousePos(input,
+                    static_cast<int>(RenderUtils::tileWidthPx * 2.5f),
+                    static_cast<int>(RenderUtils::tileHeightPx * 4.5f));
+            mousePicker.handleMouse();
+            mousePicker.mouseUp(MouseButton::Left);
+
+            THEN("an attack command is issued")
+            {
+                REQUIRE(recordingInvoker.lastCommand);
+                REQUIRE(recordingInvoker.lastCommand->getType() == GameCommandType::Attack);
             }
         }
     }

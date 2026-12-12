@@ -3,6 +3,8 @@ Changelog
 ================================================================================
 
 v0.5.0
+- Added high resolution support
+- Added fog of war
 - Fixed melee units attacking from too far away
 - Improved performance and stability
 

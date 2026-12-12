@@ -13,11 +13,12 @@
 #include "entity/components/AttackComponent.h"
 #include "entity/components/BasicAnimationComponent.h"
 #include "entity/components/BuildingAnimationComponent.h"
+#include "entity/components/BuildingInteractionComponent.h"
 #include "entity/components/DeathEffectComponent.h"
 #include "entity/components/EffectAnimationComponent.h"
 #include "entity/components/FlyerComponent.h"
 #include "entity/components/HealthComponent.h"
-#include "entity/components/MouseHandlerComponent.h"
+#include "entity/components/HitboxComponent.h"
 #include "entity/components/OwnerComponent.h"
 #include "entity/components/PassabilityComponent.h"
 #include "entity/components/PortraitComponent.h"
@@ -27,6 +28,7 @@
 #include "entity/components/SightComponent.h"
 #include "entity/components/SpriteComponent.h"
 #include "entity/components/UnitAnimationComponent.h"
+#include "entity/components/UnitInteractionComponent.h"
 #include "entity/components/VoiceComponent.h"
 #include "entity/components/WalkerComponent.h"
 #include "entity/components/WallComponent.h"
@@ -136,8 +138,11 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     // VoiceComponent
     unit->attach(std::make_shared<VoiceComponent>(resources, audioSystem, *unitDef));
 
-    // MouseHandlerComponent
-    unit->attach(std::make_shared<MouseHandlerComponent>(unitDef->hitboxWidth, unitDef->hitboxHeight));
+    // HitboxComponent
+    unit->attach(std::make_shared<HitboxComponent>(unitDef->hitboxWidth, unitDef->hitboxHeight));
+
+    // UnitInteractionComponent
+    unit->attach(std::make_shared<UnitInteractionComponent>());
 
     // InventoryComponent
     if (!unitDef->isVehicle)
@@ -191,6 +196,9 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& b
 
     // PassabilityComponent
     building->attach(std::make_shared<PassabilityComponent>(TilePassability::Building));
+
+    // BuildingInteractionComponent
+    building->attach(std::make_shared<BuildingInteractionComponent>());
 
     return building;
 }

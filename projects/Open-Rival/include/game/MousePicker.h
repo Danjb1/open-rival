@@ -15,7 +15,7 @@ namespace Rival {
 class Camera;
 class Entity;
 class GameCommandInvoker;
-class MouseHandlerComponent;
+class HitboxComponent;
 class PlayerStore;
 class Rect;
 class World;
@@ -85,7 +85,7 @@ private:
     void onEntityClicked(std::shared_ptr<Entity> clickedEntity);
     void onTileClicked();
 
-    const MouseHandlerComponent* getMouseHandlerForEntity(const Entity& e) const;
+    const HitboxComponent* getHitboxForEntity(const Entity& e) const;
 
     void processDragSelectArea();
 

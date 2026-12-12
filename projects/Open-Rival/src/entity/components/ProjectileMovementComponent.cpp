@@ -3,6 +3,7 @@
 #include "application/Resources.h"
 #include "audio/AudioSystem.h"
 #include "audio/SoundSource.h"
+#include "entity/Building.h"
 #include "entity/EntityFactory.h"
 #include "entity/Projectile.h"
 #include "entity/Unit.h"
@@ -129,6 +130,12 @@ bool ProjectileMovementComponent::tryDamageEntityAtTarget(const AttackDef* attac
                 // So, if we've found a flying unit, we're done.
                 break;
             }
+        }
+        else if (!targetEntity && possibleTarget->as<Building>())
+        {
+            // Only hit a building if there are no units in the same tile (e.g. flying over it)
+            // TODO: check how the original game works!
+            targetEntity = possibleTarget;
         }
     }
 

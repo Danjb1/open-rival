@@ -8,7 +8,7 @@
 #include "application/Resources.h"
 #include "entity/Entity.h"
 #include "entity/Projectile.h"
-#include "entity/components/MouseHandlerComponent.h"
+#include "entity/components/HitboxComponent.h"
 #include "entity/components/MovementComponent.h"
 #include "entity/components/OwnerComponent.h"
 #include "entity/components/ProjectileMovementComponent.h"
@@ -24,7 +24,6 @@
 #include "gfx/Spritesheet.h"
 #include "gfx/Texture.h"
 #include "gfx/opengl/Shaders.h"
-#include "utils/LogUtils.h"
 
 namespace Rival {
 
@@ -336,10 +335,10 @@ bool EntityRenderer::isEntityUnderMouse(const Entity& entity) const
 
 void EntityRenderer::renderHitbox(const Entity& entity) const
 {
-    const MouseHandlerComponent* mouseHandler = entity.getComponent<MouseHandlerComponent>(MouseHandlerComponent::key);
-    if (!mouseHandler)
+    const HitboxComponent* hitboxComponent = entity.getComponent<HitboxComponent>(HitboxComponent::key);
+    if (!hitboxComponent)
     {
-        LOG_WARN("Could not find MouseHandlerComponent for entity under mouse");
+        // Not all entities have a hitbox, e.g. buildings
         return;
     }
 
@@ -350,7 +349,7 @@ void EntityRenderer::renderHitbox(const Entity& entity) const
         return;
     }
 
-    const Rect& hitbox = mouseHandler->getHitbox();
+    const Rect& hitbox = hitboxComponent->getHitbox();
     const OwnerComponent* ownerComp = entity.getComponent<OwnerComponent>(OwnerComponent::key);
     const bool isSelf = ownerComp && playerStore.isLocalPlayer(ownerComp->getPlayerId());
     const int baseTexCoord = isSelf ? 0 : 4;  // Use red hitbox for enemies

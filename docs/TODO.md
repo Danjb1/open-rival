@@ -6,8 +6,8 @@
 
 ### Building Selection
 
-- Separate HitboxComponent and MouseHandlerComponent
 - Play a sound when a building is selected
+    - Create a BuildingVoiceComponent?
 - Show selected building name / portrait in UI
 
 ### Training Units
@@ -35,6 +35,10 @@
     - Respect "Fighting Area" - do not wander too far
 - Units should rest when idle (approx. 200 health in 30 seconds)
 - Allow attacking buildings
+    - Any tile under the building should be a valid target
+    - Show fire when building is damaged
+    - Show building health bars
+    - Destroy buildings when health is depleted
 - Allow attacking an empty tile when in attack mode (ranged attacks only!)
     - For melee attacks it should display a message "Could not attack there !"
 - Destroying cropland
@@ -43,6 +47,7 @@
     - At 0.5, all damage is halved, and at 2.0, all damage is doubled
     - It is not possible to set Fighting Speed to exactly 1! The default value is around 0.875
 - Don't kill friendly units when attacking them!
+- Check what should happen if a unit flying over a building is targeted by a ranged attack
 
 ### Input & Mouse Picking
 

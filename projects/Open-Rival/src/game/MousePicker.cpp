@@ -8,7 +8,8 @@
 #include "entity/Building.h"
 #include "entity/Entity.h"
 #include "entity/components/FlyerComponent.h"
-#include "entity/components/MouseHandlerComponent.h"
+#include "entity/components/HitboxComponent.h"
+#include "entity/components/InteractionComponent.h"
 #include "entity/components/MovementComponent.h"
 #include "entity/components/OwnerComponent.h"
 #include "game/MapUtils.h"
@@ -332,13 +333,13 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(
     std::shared_ptr<Entity> selectedEntity;
     for (const auto& e : entitiesNearMouse)
     {
-        const MouseHandlerComponent* mouseHandlerComponent = getMouseHandlerForEntity(*e);
-        if (!mouseHandlerComponent)
+        const HitboxComponent* hitboxComponent = getHitboxForEntity(*e);
+        if (!hitboxComponent)
         {
             continue;
         }
 
-        const Rect& hitbox = mouseHandlerComponent->getHitbox();
+        const Rect& hitbox = hitboxComponent->getHitbox();
         if (hitbox.contains(mouseInWorldX, mouseInWorldY))
         {
             selectedEntity = e;
@@ -381,8 +382,8 @@ WeakMutableEntityList MousePicker::findEntitiesForDragSelect(const Rect& area) c
     const auto entities = world.getMutableEntities();
     for (const auto& e : entities)
     {
-        const MouseHandlerComponent* mouseHandlerComponent = getMouseHandlerForEntity(*e);
-        if (!mouseHandlerComponent)
+        const HitboxComponent* hitboxComponent = getHitboxForEntity(*e);
+        if (!hitboxComponent)
         {
             continue;
         }
@@ -394,7 +395,7 @@ WeakMutableEntityList MousePicker::findEntitiesForDragSelect(const Rect& area) c
             continue;
         }
 
-        const Rect& hitbox = mouseHandlerComponent->getHitbox();
+        const Rect& hitbox = hitboxComponent->getHitbox();
         if (area.intersects(hitbox))
         {
             entitiesInArea.push_back(e);
@@ -404,7 +405,7 @@ WeakMutableEntityList MousePicker::findEntitiesForDragSelect(const Rect& area) c
     return entitiesInArea;
 }
 
-const MouseHandlerComponent* MousePicker::getMouseHandlerForEntity(const Entity& e) const
+const HitboxComponent* MousePicker::getHitboxForEntity(const Entity& e) const
 {
     if (!e.isVisible())
     {
@@ -419,7 +420,7 @@ const MouseHandlerComponent* MousePicker::getMouseHandlerForEntity(const Entity&
         return nullptr;
     }
 
-    return e.getComponent<MouseHandlerComponent>();
+    return e.getComponent<HitboxComponent>();
 }
 
 void MousePicker::selectEntities(WeakMutableEntityList& entities)
@@ -458,9 +459,9 @@ void MousePicker::selectEntities(WeakMutableEntityList& entities)
             continue;
         }
 
-        if (const auto mouseHandlerComponent = selectedEntity->getComponent<MouseHandlerComponent>())
+        if (const auto interactionComponent = selectedEntity->getComponent<InteractionComponent>())
         {
-            mouseHandlerComponent->onSelected(playerStore, isLeader);
+            interactionComponent->onSelected(playerStore, isLeader);
         }
 
         if (const auto healthComponent = selectedEntity->getComponent<HealthComponent>())
@@ -505,10 +506,10 @@ void MousePicker::onEntityClicked(std::shared_ptr<Entity> clickedEntity)
 
     if (isPerformingAction)
     {
-        if (const auto mouseHandlerComponent =
-                        clickedEntity->getComponent<MouseHandlerComponent>(MouseHandlerComponent::key))
+        if (const auto interactionComponent =
+                        clickedEntity->getComponent<InteractionComponent>(InteractionComponent::key))
         {
-            mouseHandlerComponent->onTargeted(cmdInvoker, playerStore, playerContext);
+            interactionComponent->onTargeted(cmdInvoker, playerStore, playerContext);
         }
     }
     else
@@ -531,10 +532,10 @@ void MousePicker::onTileClicked()
             continue;
         }
 
-        if (const auto& mouseHandlerComponent =
-                        selectedEntity->getComponent<MouseHandlerComponent>(MouseHandlerComponent::key))
+        if (const auto& interactionComponent =
+                        selectedEntity->getComponent<InteractionComponent>(InteractionComponent::key))
         {
-            bool inputHandled = mouseHandlerComponent->onTileClicked(cmdInvoker, playerStore, playerContext);
+            bool inputHandled = interactionComponent->onTileClicked(cmdInvoker, playerStore, playerContext);
             if (inputHandled)
             {
                 break;

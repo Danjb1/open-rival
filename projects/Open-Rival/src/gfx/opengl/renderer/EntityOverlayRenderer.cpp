@@ -4,7 +4,7 @@
 #include "entity/Entity.h"
 #include "entity/Unit.h"
 #include "entity/components/HealthComponent.h"
-#include "entity/components/MouseHandlerComponent.h"
+#include "entity/components/HitboxComponent.h"
 #include "entity/components/OwnerComponent.h"
 #include "entity/components/SpriteComponent.h"
 #include "game/PlayerContext.h"
@@ -125,13 +125,13 @@ void EntityOverlayRenderer::addEntityOverlayToBuffers(const Entity& entity, bool
         return;
     }
 
-    const MouseHandlerComponent* mouseHandlerComponent = entity.getComponent<MouseHandlerComponent>();
-    if (!mouseHandlerComponent)
+    const HitboxComponent* hitboxComponent = entity.getComponent<HitboxComponent>();
+    if (!hitboxComponent)
     {
         return;
     }
 
-    const Rect& hitbox = mouseHandlerComponent->getHitbox();
+    const Rect& hitbox = hitboxComponent->getHitbox();
 
     const MapNode& pos = entity.getPos();
     const float tileX = static_cast<float>(RenderUtils::tileToPx_X(pos.x));

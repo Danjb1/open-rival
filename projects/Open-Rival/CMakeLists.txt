@@ -36,13 +36,15 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/AttackComponent.cpp
     src/entity/components/BasicAnimationComponent.cpp
     src/entity/components/BuildingAnimationComponent.cpp
+    src/entity/components/BuildingInteractionComponent.cpp
     src/entity/components/DeathEffectComponent.cpp
     src/entity/components/EffectAnimationComponent.cpp
     src/entity/components/EntityComponent.cpp
     src/entity/components/FacingComponent.cpp
     src/entity/components/FlyerComponent.cpp
     src/entity/components/HealthComponent.cpp
-    src/entity/components/MouseHandlerComponent.cpp
+    src/entity/components/HitboxComponent.cpp
+    src/entity/components/InteractionComponent.cpp
     src/entity/components/MovementComponent.cpp
     src/entity/components/OwnerComponent.cpp
     src/entity/components/PassabilityComponent.cpp
@@ -53,6 +55,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/SightComponent.cpp
     src/entity/components/SpriteComponent.cpp
     src/entity/components/UnitAnimationComponent.cpp
+    src/entity/components/UnitInteractionComponent.cpp
     src/entity/components/VoiceComponent.cpp
     src/entity/components/WalkerComponent.cpp
     src/entity/components/WallComponent.cpp
@@ -201,13 +204,15 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/AttackListener.h
     include/entity/components/BasicAnimationComponent.h
     include/entity/components/BuildingAnimationComponent.h
+    include/entity/components/BuildingInteractionComponent.h
     include/entity/components/DeathEffectComponent.h
     include/entity/components/EffectAnimationComponent.h
     include/entity/components/EntityComponent.h
     include/entity/components/FacingComponent.h
     include/entity/components/FlyerComponent.h
     include/entity/components/HealthComponent.h
-    include/entity/components/MouseHandlerComponent.h
+    include/entity/components/HitboxComponent.h
+    include/entity/components/InteractionComponent.h
     include/entity/components/MovementComponent.h
     include/entity/components/MovementListener.h
     include/entity/components/OwnerComponent.h
@@ -219,6 +224,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/SightComponent.h
     include/entity/components/SpriteComponent.h
     include/entity/components/UnitAnimationComponent.h
+    include/entity/components/UnitInteractionComponent.h
     include/entity/components/VoiceComponent.h
     include/entity/components/WalkerComponent.h
     include/entity/components/WallComponent.h
