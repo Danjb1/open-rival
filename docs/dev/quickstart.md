@@ -22,7 +22,7 @@ Open-Rival contains a number of projects alongside the game itself, to assist wi
 
 #### [setup](/projects/setup)
 
-Installer for Open-Rival that extracts resources from an existing Rival Realms directory. Combines functionality from the utilities below.
+> Installer for Open-Rival that extracts resources from an existing Rival Realms directory. Combines functionality from the utilities below.
 
 #### [audio-extractor](/projects/audio-extractor)
 
@@ -46,7 +46,7 @@ Installer for Open-Rival that extracts resources from an existing Rival Realms d
 
 ## 🔍 Code Overview
 
-See [Code Overview](docs/dev/code_overview.md).
+See [Code Overview](/docs/dev/code_overview.md) for an overview of the core classes.
 
 ## :hammer: Build
 
