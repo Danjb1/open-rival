@@ -29,11 +29,8 @@ public:
     std::shared_ptr<Entity> createBuilding(const BuildingPlacement& buildingPlacement) const;
 
     /** Creates a Building of the given type. */
-    std::shared_ptr<Entity> createBuilding(BuildingType buildingType,
-            int playerId,
-            int hitpoints,
-            int sight,
-            WallVariant wallVariant = WallVariant::A) const;
+    std::shared_ptr<Entity> createBuilding(
+            BuildingType buildingType, int playerId, WallVariant wallVariant = WallVariant::A) const;
 
     /** Creates a Palisade from raw data (e.g. read from a Scenario file). */
     std::shared_ptr<Entity> createPalisade(
@@ -52,6 +49,12 @@ public:
             const EffectDef& effectDef, Facing facing = Facing::North, float offsetY = 0.f) const;
 
 private:
+    std::shared_ptr<Entity> createBuilding(BuildingType buildingType,
+            int playerId,
+            int hitpoints,
+            int sight,
+            WallVariant wallVariant = WallVariant::A) const;
+
     UnitType getUnitType(std::uint8_t unitType) const;
     bool isNameEmpty(const std::string& name) const;
     Facing getFacing(std::uint8_t facing) const;

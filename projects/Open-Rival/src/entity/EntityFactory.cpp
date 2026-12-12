@@ -168,6 +168,16 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(const BuildingPlacement& b
 }
 
 std::shared_ptr<Entity> EntityFactory::createBuilding(
+        BuildingType buildingType, int playerId, WallVariant wallVariant) const
+{
+    // TMP: These should come from the scenario's building defaults
+    constexpr int defaultHitpoints = 900;
+    constexpr int defaultSight = 6;
+
+    return createBuilding(buildingType, playerId, defaultHitpoints, defaultSight, wallVariant);
+}
+
+std::shared_ptr<Entity> EntityFactory::createBuilding(
         BuildingType buildingType, int playerId, int hitpoints, int sight, WallVariant wallVariant) const
 {
     // Find the BuildingDef

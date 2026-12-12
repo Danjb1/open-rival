@@ -24,10 +24,6 @@ public:
     // End GameCommand override
 
 private:
-    // TMP: These should come from the scenario's building defaults
-    static constexpr int defaultHitpoints = 900;
-    static constexpr int defaultSight = 6;
-
     int playerId;
     BuildingType buildingType;
     MapNode pos;

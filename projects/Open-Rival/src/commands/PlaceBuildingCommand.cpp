@@ -49,8 +49,7 @@ void PlaceBuildingCommand::execute(GameCommandContext& context)
         return;
     }
 
-    world.addEntity(
-            context.getEntityFactory().createBuilding(buildingType, playerId, defaultHitpoints, defaultSight), pos);
+    world.addEntity(context.getEntityFactory().createBuilding(buildingType, playerId), pos);
 }
 
 }  // namespace Rival
