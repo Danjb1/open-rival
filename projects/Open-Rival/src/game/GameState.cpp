@@ -317,7 +317,8 @@ void GameState::requestAttackMode()
 {
     std::shared_ptr<Entity> selectedEntity = playerContext.getFirstSelectedEntity().lock();
     const auto selectedOwnerComp = selectedEntity ? selectedEntity->getComponent<OwnerComponent>() : nullptr;
-    const bool isOwnUnitSelected = selectedOwnerComp && isLocalPlayer(selectedOwnerComp->getPlayerId());
+    const bool isOwnUnitSelected =
+            selectedOwnerComp && isLocalPlayer(selectedOwnerComp->getPlayerId()) && !playerContext.isBuildingSelected();
     if (isOwnUnitSelected)
     {
         playerContext.setCurrentAction(PlayerAction::Attack);

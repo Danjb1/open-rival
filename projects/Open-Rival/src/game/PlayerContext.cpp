@@ -1,5 +1,7 @@
 #include "game/PlayerContext.h"
 
+#include "entity/Building.h"
+
 namespace Rival {
 
 void DragSelect::reset()
@@ -94,6 +96,12 @@ std::weak_ptr<Entity> PlayerContext::getFirstSelectedEntity() const
         return {};
     }
     return weakSelectedEntities[0];
+}
+
+bool PlayerContext::isBuildingSelected() const
+{
+    const auto selectedEntity = getFirstSelectedEntity().lock();
+    return selectedEntity && selectedEntity->as<Building>();
 }
 
 }  // namespace Rival

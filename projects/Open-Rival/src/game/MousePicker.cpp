@@ -506,7 +506,8 @@ void MousePicker::onEntityClicked(std::shared_ptr<Entity> clickedEntity)
 {
     std::shared_ptr<Entity> selectedEntity = playerContext.getFirstSelectedEntity().lock();
     const auto selectedOwnerComp = selectedEntity ? selectedEntity->getComponent<OwnerComponent>() : nullptr;
-    const bool isOwnUnitSelected = selectedOwnerComp && playerStore.isLocalPlayer(selectedOwnerComp->getPlayerId());
+    const bool isOwnUnitSelected = selectedOwnerComp && playerStore.isLocalPlayer(selectedOwnerComp->getPlayerId())
+            && !playerContext.isBuildingSelected();
 
     const auto targetOwnerComp = clickedEntity->getComponent<OwnerComponent>();
     const bool wasOwnUnitClicked = targetOwnerComp && playerStore.isLocalPlayer(targetOwnerComp->getPlayerId());

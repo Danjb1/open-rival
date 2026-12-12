@@ -63,6 +63,8 @@ struct PlayerContext
     std::set<int> getSelectedEntityIds() const;
     std::vector<int> getSelectedEntityIdsVector() const;
     std::weak_ptr<Entity> getFirstSelectedEntity() const;
+    /** Determines if a building is selected. Buildings can only be selected individually. */
+    bool isBuildingSelected() const;
     void deselectEntity(int entityId);
 
 private:

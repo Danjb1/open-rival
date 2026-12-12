@@ -16,6 +16,7 @@
 #include "gfx/Camera.h"
 #include "gfx/RenderUtils.h"
 #include "input/Input.h"
+#include "ui/Cursor.h"
 #include "utils/EntityTestUtils.h"
 #include "utils/Rect.h"
 
@@ -490,6 +491,53 @@ SCENARIO("Clicking an enemy building attacks it", "[mouse-picker]")
             {
                 REQUIRE(recordingInvoker.lastCommand);
                 REQUIRE(recordingInvoker.lastCommand->getType() == GameCommandType::Attack);
+            }
+        }
+    }
+}
+
+SCENARIO("Buildings cannot be ordered to attack", "[mouse-picker]")
+{
+    World world(50, 50, false);
+    PlayerContext playerContext;
+    Input input;
+    RecordingGameCommandInvoker recordingInvoker;
+
+    float width = RenderUtils::pxToCamera_X(static_cast<float>(viewportWidth));
+    Camera camera(0.0f, 0.0f, width, width / aspectRatio, world);
+    MousePicker mousePicker(camera, viewport, world, playerContext, playerStore, recordingInvoker, input);
+
+    GIVEN("a selected building, with the mouse over an enemy building")
+    {
+        auto ownBuilding = std::make_shared<Building>(BuildingType::Castle, "Castle");
+        ownBuilding->attach(std::make_shared<OwnerComponent>(0));
+        ownBuilding->attach(std::make_shared<BuildingInteractionComponent>());
+        world.addEntity(ownBuilding, 10, 10);
+        playerContext.weakSelectedEntities = { ownBuilding };
+
+        auto enemyBuilding = std::make_shared<Building>(BuildingType::Castle, "Castle");
+        enemyBuilding->attach(std::make_shared<OwnerComponent>(1));
+        enemyBuilding->attach(std::make_shared<BuildingInteractionComponent>());
+        world.addEntity(enemyBuilding, 4, 4);
+
+        setMousePos(input,
+                static_cast<int>(RenderUtils::tileWidthPx * 2.5f),
+                static_cast<int>(RenderUtils::tileHeightPx * 4.5f));
+        mousePicker.handleMouse();
+
+        THEN("the attack cursor is not shown")
+        {
+            REQUIRE(Cursor::getCurrentCursor(playerStore, playerContext) == Cursor::select);
+        }
+
+        WHEN("the enemy building is clicked")
+        {
+            mousePicker.mouseUp(MouseButton::Left);
+
+            THEN("it is selected, and no command is issued")
+            {
+                REQUIRE(!recordingInvoker.lastCommand);
+                REQUIRE(playerContext.getFirstSelectedEntity().lock() == enemyBuilding);
             }
         }
     }

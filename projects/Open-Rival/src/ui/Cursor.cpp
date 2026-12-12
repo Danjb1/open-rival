@@ -36,12 +36,12 @@ CursorDef Cursor::getCurrentCursor(const PlayerStore& playerStore, const PlayerC
     {
         const OwnerComponent* selectedOwnerComp =
                 selectedEntity ? selectedEntity->getComponent<OwnerComponent>() : nullptr;
-        const bool isOwnEntitySelected =
-                selectedOwnerComp && playerStore.isLocalPlayer(selectedOwnerComp->getPlayerId());
+        const bool isOwnUnitSelected = selectedOwnerComp && playerStore.isLocalPlayer(selectedOwnerComp->getPlayerId())
+                && !playerContext.isBuildingSelected();
 
         const OwnerComponent* targetOwnerComp = entityUnderMouse->getComponent<OwnerComponent>();
         const bool isEnemyHovered =
-                isOwnEntitySelected && targetOwnerComp && !playerStore.isSameTeam(targetOwnerComp->getPlayerId());
+                isOwnUnitSelected && targetOwnerComp && !playerStore.isSameTeam(targetOwnerComp->getPlayerId());
         if (isEnemyHovered || currentMode == PlayerAction::Attack)
         {
             return attack;

@@ -8,7 +8,6 @@
 
 - Play a sound when a building is selected
     - Create a BuildingVoiceComponent?
-- Don't allow attacking when a building is selected
 
 ### Training Units
 
@@ -86,7 +85,7 @@
 
 ### Building Placement
 
--
+- Read building defaults from scenario
 - Show an error message and play a sound when trying to place in an invalid location
 - Buildings must be placed within 6 tiles of an existing building
 - Shipyards must be placed on a coastline
