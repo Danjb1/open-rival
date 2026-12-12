@@ -5,6 +5,7 @@
 #include <cstdlib>  // abs
 
 #include "commands/GameCommand.h"
+#include "entity/Building.h"
 #include "entity/Entity.h"
 #include "entity/components/FlyerComponent.h"
 #include "entity/components/MouseHandlerComponent.h"
@@ -171,7 +172,8 @@ void MousePicker::handleMouse()
 
     // Figure out what's under the mouse
     playerContext.tileUnderMouse = getTilePos(mouseCameraX, mouseCameraY);
-    playerContext.weakEntityUnderMouse = findEntityUnderMouse(mouseInViewportX, mouseInViewportY);
+    playerContext.weakEntityUnderMouse =
+            findEntityUnderMouse(mouseInViewportX, mouseInViewportY, playerContext.tileUnderMouse);
 }
 
 float MousePicker::getMouseInCameraX(float normalizedMouseX)
@@ -312,7 +314,8 @@ MapNode MousePicker::getTilePos(float mouseCameraX, float mouseCameraY)
     return { tileX, tileY };
 }
 
-std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(int mouseInViewportX, int mouseInViewportY) const
+std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(
+        int mouseInViewportX, int mouseInViewportY, const MapNode& tilePos) const
 {
     // Find the camera position, in pixels
     float cameraX_px = RenderUtils::cameraToPx_X(camera.getLeft());
@@ -323,11 +326,11 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(int mouseInViewportX, in
     float mouseInWorldX = cameraX_px + (mouseInViewportX / zoom);
     float mouseInWorldY = cameraY_px + (mouseInViewportY / zoom);
 
-    // TODO: We could optimise this by considering only Entities that were rendered in the previous frame
-    //   (or using spatial partitioning around the mouse position)
-    const auto entities = world.getMutableEntities();
-    std::weak_ptr<Entity> selectedEntity;
-    for (const auto& e : entities)
+    // First, check to see if the mouse is inside an entity's hitbox.
+    // As an optimisation, we only bother checking entities near the mouse position.
+    const auto entitiesNearMouse = world.getMutableEntitiesInRadius(tilePos, 1);
+    std::shared_ptr<Entity> selectedEntity;
+    for (const auto& e : entitiesNearMouse)
     {
         const MouseHandlerComponent* mouseHandlerComponent = getMouseHandlerForEntity(*e);
         if (!mouseHandlerComponent)
@@ -340,9 +343,8 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(int mouseInViewportX, in
         {
             selectedEntity = e;
 
-            // Flying unit hitboxes may overlap with units behind them.
-            // In this case, the flying unit should take priority.
-            // So, we only stop searching if we've found a flying unit.
+            // Don't break unless we've found a flying unit.
+            // Flying unit hitboxes may overlap with units behind them, but the flying unit should take priority.
             if (auto* flyer = e->getComponent<FlyerComponent>())
             {
                 break;
@@ -350,7 +352,25 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(int mouseInViewportX, in
         }
     }
 
-    return selectedEntity;
+    // If we found an entity already, we're done
+    if (selectedEntity)
+    {
+        return selectedEntity;
+    }
+
+    // Special case for buildings: if we didn't find an entity, check for buildings at the clicked tile.
+    // This is how the original game works; buildings do not use a bespoke hitbox.
+    const auto entitiesInTile = world.getMutableEntitiesAt(tilePos);
+    for (const auto& e : entitiesInTile)
+    {
+        if (e->as<Building>())
+        {
+            return e;
+        }
+    }
+
+    // No entity found
+    return {};
 }
 
 WeakMutableEntityList MousePicker::findEntitiesForDragSelect(const Rect& area) const

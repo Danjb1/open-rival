@@ -1,6 +1,26 @@
 ﻿# To Do
 
 <!----------------------------------------------------------------------------->
+## WIP
+<!----------------------------------------------------------------------------->
+
+### Building Selection
+
+- Support clicking on *any* tile that the building occupies
+- Separate HitboxComponent and MouseHandlerComponent
+- Play a sound when a building is selected
+- Show selected building name / portrait in UI
+
+### Training Units
+
+- Add training area to building UI
+- When training a unit, unit appears in UI with training meter
+- Training meter fills over time, if sufficient resources
+- Place the unit in a free space around the building
+- If no free space, unit "waits" inside the building until space clears, with the training meter at full
+- Increase cost of units based on how many have been trained (needs research!)
+
+<!----------------------------------------------------------------------------->
 ## Bugs
 <!----------------------------------------------------------------------------->
 
@@ -47,7 +67,6 @@
 - Show unit ID in HUD
 - Show unit stats in HUD
 - Show group info in HUD when multiple units are selected
-- Find suitable artwork to fill the HUD at larger screen resolutions
 - On-screen message display (e.g. "We are under attack!")
 - Main menu
 - Loading screen
@@ -63,15 +82,13 @@
 
 ### Town Building
 
-- Allow buildings to be selected
-    - Play a sound
 - Building construction
     - Buildings must be placed within 6 tiles of an existing building
+    - Shipyards must be placed on a coastline
 
 ### Items
 
 - Units should have an InventoryComponent
-    - Shipyards must be placed on a coastline
 - Resource gathering
 - Training new units
 - Food consumption

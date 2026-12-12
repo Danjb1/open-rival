@@ -43,42 +43,67 @@ static void addEntityInfo(const Entity& entity)
 
 void GameState::buildImGui()
 {
+    /*
+     * Mouse
+     */
+
+    auto buildMouseMenu = [&]() {
+        // Tile under mouse
+        if (ImGui::CollapsingHeader("Tile Under Mouse", ImGuiTreeNodeFlags_DefaultOpen))
+        {
+            const auto& tileUnderMouse = playerContext.tileUnderMouse;
+            ImGui::Text(tileUnderMouse.toString().c_str());
+            auto passability = world->getPassabilityMap()->getPassability(tileUnderMouse);
+            addPassability(passability);
+        }
+
+        // Entity under mouse
+        if (ImGui::CollapsingHeader("Entity Under Mouse", ImGuiTreeNodeFlags_DefaultOpen))
+        {
+            if (auto hoveredEntity = playerContext.weakEntityUnderMouse.lock())
+            {
+                addEntityName(*hoveredEntity);
+                addEntityInfo(*hoveredEntity);
+            }
+            else
+            {
+                ImGui::Text("None");
+            }
+        }
+
+        ImGui::EndTabItem();
+    };
+
+    /*
+     * Fog
+     */
+
+    auto buildFogMenu = [&]() {
+        if (ImGui::CollapsingHeader("Fog of War", ImGuiTreeNodeFlags_DefaultOpen))
+        {
+            ImGui::Checkbox("Black layer", &blackLayerEnabled);
+            ImGui::Checkbox("Fog layer", &fogLayerEnabled);
+        }
+
+        ImGui::EndTabItem();
+    };
+
+    /*
+     * Assemble the menu!
+     */
+
     if (ImGui::BeginTabBar("#tabs"))
     {
-        if (ImGui::BeginTabItem("Info"))
+        if (ImGui::BeginTabItem("Mouse"))
         {
-            // Tile under mouse
-            if (ImGui::CollapsingHeader("Tile Under Mouse", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                const auto& tileUnderMouse = playerContext.tileUnderMouse;
-                ImGui::Text(tileUnderMouse.toString().c_str());
-                auto passability = world->getPassabilityMap()->getPassability(tileUnderMouse);
-                addPassability(passability);
-            }
-
-            // Entity under mouse
-            if (ImGui::CollapsingHeader("Entity Under Mouse", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                if (auto hoveredEntity = playerContext.weakEntityUnderMouse.lock())
-                {
-                    addEntityName(*hoveredEntity);
-                    addEntityInfo(*hoveredEntity);
-                }
-                else
-                {
-                    ImGui::Text("None");
-                }
-            }
-
-            // Fog of war
-            if (ImGui::CollapsingHeader("Fog of War", ImGuiTreeNodeFlags_DefaultOpen))
-            {
-                ImGui::Checkbox("Black layer", &blackLayerEnabled);
-                ImGui::Checkbox("Fog layer", &fogLayerEnabled);
-            }
-
-            ImGui::EndTabItem();
+            buildMouseMenu();
         }
+
+        if (ImGui::BeginTabItem("Fog"))
+        {
+            buildFogMenu();
+        }
+
         ImGui::EndTabBar();
     }
 }

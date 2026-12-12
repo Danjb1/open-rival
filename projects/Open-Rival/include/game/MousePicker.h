@@ -75,7 +75,8 @@ private:
 
     MapNode getTilePos(float mouseWorldX, float mouseWorldY);
 
-    std::weak_ptr<Entity> findEntityUnderMouse(int mouseInViewportX, int mouseInViewportY) const;
+    std::weak_ptr<Entity> findEntityUnderMouse(
+            int mouseInViewportX, int mouseInViewportY, const MapNode& tilePos) const;
     WeakMutableEntityList findEntitiesForDragSelect(const Rect& area) const;
 
     void selectEntities(WeakMutableEntityList& entities);

@@ -32,6 +32,7 @@
 - [x] Remove 25-unit limit for selections
 - [ ] Allow AI players to be allied
 - [ ] Better targeting when a tile contains both a Flying Unit and a Ground Unit
+- [ ] More accurate mouse picking
 
 ## Assets & Rendering
 
