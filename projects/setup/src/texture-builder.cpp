@@ -375,7 +375,7 @@ void createTextureAtlas(const std::string& outputDir,
     // Save the final texture
     fs::path tgaFilename = definitionFilename;
     tgaFilename.replace_extension(".tga");
-    std::cout << "Saving atlas texture: " << tgaFilename << " (" << texWidth << "x" << texHeight << ")\n ";
+    std::cout << "Saving atlas texture: " << tgaFilename << " (" << texWidth << "x" << texHeight << ")\n";
     const std::string txFilename = outputDir + "\\" + tgaFilename.string();
     writeImage(texture, getPaletteByName(paletteName), txFilename);
 
@@ -490,8 +490,10 @@ void buildTexture(const fs::path& definitionFile, const std::string& imageDir, c
     }
 }
 
-void buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir)
+BuildResult buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir)
 {
+    BuildResult result;
+
     // For each definition file in the given directory...
     for (const fs::directory_entry& entry : fs::directory_iterator(definitionsDir))
     {
@@ -504,13 +506,17 @@ void buildTextures(const std::string& definitionsDir, const std::string& imageDi
         try
         {
             buildTexture(path, imageDir, outputDir);
+            ++result.numBuilt;
         }
         catch (const std::runtime_error& e)
         {
             std::cout << e.what() << "\n";
             std::cout << "Skipping file: " << path.filename() << "\n";
+            ++result.numFailed;
         }
     }
+
+    return result;
 }
 
 }}  // namespace Rival::Setup

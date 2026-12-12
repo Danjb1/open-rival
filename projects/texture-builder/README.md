@@ -6,21 +6,31 @@ A utility program for building textures from individual indexed TGA sprites.
 
 This application requires a list of definition files, which can be found in the [`dist`](/dist/setup/definitions) folder.
 
-The source sprites should be placed in an `images` folder.
+It also requires the source images, which can be extracted using [image-extractor](/projects/image-extractor) and [interface-extractor](/projects/interface-extractor), or by running [setup](/projects/setup).
 
 ## :runner: Run
 
-This will output textures to a `textures` directory.
+Pass the directory containing the images, followed by a directory of definition files:
 
 ```
-texture-builder.exe DEFINITIONS_DIR
+texture-builder.exe path/to/images path/to/definitions/game
 ```
 
 To build a single texture, pass a definition file instead of a directory:
 
 ```
-texture-builder.exe DEFINITION_FILE
+texture-builder.exe path/to/images path/to/definitions/game/hitbox.def
 ```
+
+Alternatively, use interactive mode to be prompted for these paths:
+
+```
+texture-builder.exe --interactive
+```
+
+Textures are saved to a `textures` directory by default. Use `--output` to save them elsewhere.
+
+Run with `--help` to see the full usage.
 
 ## :page_with_curl: Definition Files
 

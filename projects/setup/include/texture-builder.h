@@ -69,6 +69,16 @@ private:
 };
 
 ///////////////////////////////////////////////////////////////////////////////
+// BuildResult struct
+///////////////////////////////////////////////////////////////////////////////
+
+struct BuildResult
+{
+    int numBuilt = 0;
+    int numFailed = 0;
+};
+
+///////////////////////////////////////////////////////////////////////////////
 // End of classes
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -79,8 +89,10 @@ private:
  *   spritesheet PADDING [PALETTE]
  *
  * PALETTE is the palette the images use (game, title, loading, menu or hire_troops), and defaults to game.
- * Each subsequent line is the filename of an image to include. */
-void buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir);
+ * Each subsequent line is the filename of an image to include.
+ *
+ * Any definitions that fail to build are skipped. */
+BuildResult buildTextures(const std::string& definitionsDir, const std::string& imageDir, const std::string& outputDir);
 
 /** Builds a texture from a single definition file (see buildTextures for the format).
  * Throws a std::runtime_error on failure. */
