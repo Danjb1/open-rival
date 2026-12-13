@@ -27,6 +27,7 @@
 #include "entity/components/PortraitComponent.h"
 #include "entity/components/ProjectileAnimationComponent.h"
 #include "entity/components/ProjectileMovementComponent.h"
+#include "entity/components/RestComponent.h"
 #include "entity/components/SeafarerComponent.h"
 #include "entity/components/SightComponent.h"
 #include "entity/components/SpriteComponent.h"
@@ -154,6 +155,13 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     if (!unitDef->isVehicle)
     {
         unit->attach(std::make_shared<InventoryComponent>());
+    }
+
+    // RestComponent
+    const bool isMonster = unitPlacement.player >= PlayerStore::maxPlayers;
+    if (!unitDef->isVehicle && !isMonster)
+    {
+        unit->attach(std::make_shared<RestComponent>());
     }
 
     // PortraitComponent

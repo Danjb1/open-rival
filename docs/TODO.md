@@ -33,12 +33,12 @@
 
 - Respect "Fighting Area" - do not wander too far
 - Do not auto-target wall
+- Gatherers should not auto-target or retaliate (they should flee instead)
 - Switch targets if the current target runs away and another one is closer
 
 ### Combat
 
 - Stand Ground button (stay in place, attack only reachable units)
-- Units should rest when idle (approx. 200 health in 30 seconds)
 - Allow attacking buildings
     - Any tile under the building should be a valid target
     - Show fire when building is damaged
