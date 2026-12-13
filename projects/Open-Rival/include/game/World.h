@@ -181,6 +181,11 @@ public:
         return &passabilityMap;
     }
 
+    /** Determines if two Entities are hostile towards each other.
+     * Monsters are enemies of every player, but not of each other. Entities with no owner (other than monsters) have no
+     * enemies. */
+    bool areEnemies(const Entity& a, const Entity& b) const;
+
     /** Gets the fog of war of the given player (mutable version). */
     FogOfWar& getMutableFogOfWar(int playerId)
     {
@@ -199,6 +204,9 @@ private:
 
     std::vector<TilePassability> createPassability(int width, int height) const;
 
+    /** Gets the team an Entity belongs to, or `noTeam` if it does not take part in combat. */
+    int getTeam(const Entity& entity) const;
+
     /** Whether we are currently iterating over the Entity list.
      * While this is true, the Entity list must not be modified. */
     bool isIteratingEntities() const
@@ -207,6 +215,9 @@ private:
     }
 
 private:
+    static constexpr int noTeam = -1;
+    static constexpr int monsterTeam = PlayerStore::maxPlayers;
+
     /** Number of active iterations over the Entity list (iterations may be nested).
      * Mutable so that iteration can be tracked in const methods. */
     mutable int entityIterationDepth = 0;

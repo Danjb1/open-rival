@@ -3,7 +3,9 @@
 #include <memory>
 #include <vector>
 
+#include "entity/Decoration.h"
 #include "entity/Unit.h"
+#include "entity/components/OwnerComponent.h"
 #include "game/ProximityListener.h"
 #include "game/World.h"
 #include "utils/EntityTestUtils.h"
@@ -196,6 +198,60 @@ SCENARIO("Listeners are notified when Entities are added or moved nearby", "[wor
             {
                 REQUIRE(listener->positions.empty());
             }
+        }
+    }
+}
+
+std::shared_ptr<Unit> makeOwnedUnit(int playerId)
+{
+    auto unit = std::make_shared<Unit>(UnitType::Knight, "", false, 0.f);
+    unit->attach(std::make_shared<OwnerComponent>(playerId));
+    return unit;
+}
+
+std::shared_ptr<Unit> makeMonster()
+{
+    return std::make_shared<Unit>(UnitType::Devil, "", false, 0.f);
+}
+
+SCENARIO("The World can determine which Entities are enemies", "[world]")
+{
+    World world(5, 5, false);
+    const Decoration decoration;
+
+    WHEN("Entities belong to the same player")
+    {
+        THEN("they are not enemies")
+        {
+            REQUIRE_FALSE(world.areEnemies(*makeOwnedUnit(1), *makeOwnedUnit(1)));
+        }
+    }
+
+    WHEN("Entities belong to different players")
+    {
+        THEN("they are enemies")
+        {
+            REQUIRE(world.areEnemies(*makeOwnedUnit(0), *makeOwnedUnit(1)));
+        }
+    }
+
+    WHEN("one Entity is a monster")
+    {
+        THEN("it is an enemy of every player, but not of other monsters")
+        {
+            REQUIRE(world.areEnemies(*makeMonster(), *makeOwnedUnit(0)));
+            REQUIRE(world.areEnemies(*makeOwnedUnit(PlayerStore::maxPlayers - 1), *makeMonster()));
+            REQUIRE_FALSE(world.areEnemies(*makeMonster(), *makeMonster()));
+        }
+    }
+
+    WHEN("one Entity has no owner and is not a monster")
+    {
+        THEN("it is not an enemy of anything")
+        {
+            REQUIRE_FALSE(world.areEnemies(decoration, *makeOwnedUnit(0)));
+            REQUIRE_FALSE(world.areEnemies(*makeMonster(), decoration));
+            REQUIRE_FALSE(world.areEnemies(decoration, decoration));
         }
     }
 }

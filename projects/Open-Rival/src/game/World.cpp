@@ -2,6 +2,8 @@
 
 #include <utility>  // std::move
 
+#include "entity/Unit.h"
+#include "entity/components/OwnerComponent.h"
 #include "utils/IterationGuard.h"
 #include "utils/LogUtils.h"
 
@@ -275,6 +277,25 @@ void World::addProximityListener(std::weak_ptr<ProximityListener> listener, cons
 void World::removeProximityListener(std::weak_ptr<ProximityListener> listener)
 {
     spatialIndex.removeProximityListener(listener);
+}
+
+bool World::areEnemies(const Entity& a, const Entity& b) const
+{
+    const int teamA = getTeam(a);
+    const int teamB = getTeam(b);
+    return teamA != noTeam && teamB != noTeam && teamA != teamB;
+}
+
+int World::getTeam(const Entity& entity) const
+{
+    if (const OwnerComponent* ownerComponent = entity.getComponent<OwnerComponent>())
+    {
+        // TODO: Support alliances
+        return ownerComponent->getPlayerId();
+    }
+
+    // Monsters are the only Units without an owner
+    return entity.as<Unit>() ? monsterTeam : noTeam;
 }
 
 int Rival::World::getWidth() const
