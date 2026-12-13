@@ -20,6 +20,10 @@ static constexpr int numColorsPerPlayer = 6;
 static constexpr int p1ColorsIndex = 160;
 static constexpr int p2ColorsIndex = p1ColorsIndex + numColorsPerPlayer;
 
+// Extra player color sets, used for flashing units
+static constexpr int restingColorSet = 8;   // White
+static constexpr int selectedColorSet = 9;  // Orange
+
 void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
 {
     // RGBA
@@ -27,6 +31,29 @@ void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
     data.push_back(static_cast<std::uint8_t>((col & 0x00ff0000) >> 16));
     data.push_back(static_cast<std::uint8_t>((col & 0x0000ff00) >> 8));
     data.push_back(static_cast<std::uint8_t>(col & 0x000000ff));
+}
+
+/** Adds a copy of the game palette, with player 1's colors replaced by the given player color set. */
+void addPlayerPalette(std::vector<std::uint8_t>& data, int colorSet)
+{
+    // This is the offset of the color set in the game palette, from the start of the "player colors" section
+    int playerColorOffset = colorSet * numColorsPerPlayer;
+
+    for (int i = 0; i < Palette::numColors; ++i)
+    {
+        std::uint32_t col;
+
+        if (i >= p1ColorsIndex && i < p2ColorsIndex)
+        {
+            col = Palette::paletteGame[i + playerColorOffset];
+        }
+        else
+        {
+            col = Palette::paletteGame[i];
+        }
+
+        addColorToPalette(data, col);
+    }
 }
 
 std::shared_ptr<const Texture> createPaletteTexture(Renderer* renderer)
@@ -42,25 +69,12 @@ std::shared_ptr<const Texture> createPaletteTexture(Renderer* renderer)
     // So, we create a separate palette for each team, overwriting player 1's colours in the palette each time.
     for (int player = 0; player < PlayerStore::maxPlayers; ++player)
     {
-        // This is the offset of THIS player's colors in the game palette, from the start of the "player colors" section
-        int playerColorOffset = player * numColorsPerPlayer;
-
-        for (int i = 0; i < Palette::numColors; ++i)
-        {
-            std::uint32_t col;
-
-            if (i >= p1ColorsIndex && i < p2ColorsIndex)
-            {
-                col = Palette::paletteGame[i + playerColorOffset];
-            }
-            else
-            {
-                col = Palette::paletteGame[i];
-            }
-
-            addColorToPalette(data, col);
-        }
+        addPlayerPalette(data, player);
     }
+
+    // Resting / selected units
+    addPlayerPalette(data, restingColorSet);
+    addPlayerPalette(data, selectedColorSet);
 
     // Title screen
     for (int i = 0; i < Palette::numColors; ++i)

@@ -3,6 +3,7 @@
 #include <glm/vec2.hpp>
 
 #include <memory>
+#include <set>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -63,6 +64,9 @@ private:
     /** IDs of all Entities that exist this frame.
      * This is a member so that its memory can be reused each frame. */
     std::unordered_set<int> currentEntityIds;
+
+    /** IDs of all Entities selected this frame. */
+    std::set<int> selectedEntityIds;
 
     SpriteRenderable hitboxRenderable;
 };

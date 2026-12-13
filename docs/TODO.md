@@ -22,6 +22,7 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
+- Catapult makes no sound when attacking (attacks.json)
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->
@@ -189,7 +190,6 @@
 ### Visuals
 
 - Units with more than 2 bars should display a plus sign in their overlay
-- Selected units should flash orange
 - Trees should animate (but not all in-sync)
 - Respect Gold tile variants
 - Gold tile animations

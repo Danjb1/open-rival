@@ -39,6 +39,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/BasicAnimationComponent.cpp
     src/entity/components/BuildingAnimationComponent.cpp
     src/entity/components/BuildingInteractionComponent.cpp
+    src/entity/components/ColorComponent.cpp
     src/entity/components/DeathEffectComponent.cpp
     src/entity/components/EffectAnimationComponent.cpp
     src/entity/components/EntityComponent.cpp
@@ -212,6 +213,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/BasicAnimationComponent.h
     include/entity/components/BuildingAnimationComponent.h
     include/entity/components/BuildingInteractionComponent.h
+    include/entity/components/ColorComponent.h
     include/entity/components/DeathEffectComponent.h
     include/entity/components/EffectAnimationComponent.h
     include/entity/components/EntityComponent.h

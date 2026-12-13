@@ -22,8 +22,7 @@ void RestComponent::onEntityFirstAddedToWorld(World*)
 
 void RestComponent::update(int delta)
 {
-    const auto healthComp = weakHealthComp.lock();
-    if (!healthComp || healthComp->getHealth() >= healthComp->getMaxHealth() || !isResting())
+    if (!isResting())
     {
         restTimeElapsed = 0;
         return;
@@ -34,12 +33,18 @@ void RestComponent::update(int delta)
     if (healthToRestore > 0)
     {
         restTimeElapsed %= msPerHealthPoint;
-        healthComp->addHealth(healthToRestore);
+        weakHealthComp.lock()->addHealth(healthToRestore);
     }
 }
 
 bool RestComponent::isResting() const
 {
+    const auto healthComp = weakHealthComp.lock();
+    if (!healthComp || healthComp->getHealth() >= healthComp->getMaxHealth())
+    {
+        return false;
+    }
+
     const Unit* unit = entity->as<Unit>();
     if (!unit || unit->getState() != UnitState::Idle)
     {

@@ -29,7 +29,9 @@ glm::vec4 fromHex(std::uint32_t hexValue);
 
 // Palette index constants
 constexpr int paletteIndexGame = 0;
-constexpr int paletteIndexTitle = PlayerStore::maxPlayers;
+constexpr int paletteIndexResting = PlayerStore::maxPlayers;
+constexpr int paletteIndexSelected = paletteIndexResting + 1;
+constexpr int paletteIndexTitle = paletteIndexSelected + 1;
 constexpr int paletteIndexLoading = paletteIndexTitle + 1;
 constexpr int paletteIndexMenu = paletteIndexLoading + 1;
 constexpr int paletteIndexHireTroops = paletteIndexMenu + 1;

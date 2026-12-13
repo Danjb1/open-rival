@@ -23,14 +23,14 @@ public:
     void update(int delta) override;
     // End EntityComponent override
 
+    /** Determines if the Unit is currently restoring health. */
+    bool isResting() const;
+
 public:
     static const std::string key;
 
     /** Time taken to restore 1 health point, in milliseconds (equivalent to 200 health every 30 seconds). */
     static constexpr int msPerHealthPoint = 150;
-
-private:
-    bool isResting() const;
 
 private:
     std::weak_ptr<HealthComponent> weakHealthComp;

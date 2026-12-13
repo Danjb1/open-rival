@@ -8,6 +8,7 @@
 #include "application/Resources.h"
 #include "entity/Entity.h"
 #include "entity/Projectile.h"
+#include "entity/components/ColorComponent.h"
 #include "entity/components/HitboxComponent.h"
 #include "entity/components/MovementComponent.h"
 #include "entity/components/OwnerComponent.h"
@@ -40,6 +41,8 @@ void EntityRenderer::render(const Camera& camera, const EntityContainer& entityC
 {
     // Clearing keeps the allocated memory, so we don't need to allocate it again every frame
     currentEntityIds.clear();
+
+    selectedEntityIds = playerContext.getSelectedEntityIds();
 
     entityContainer.forEachEntity([&](const auto& entity) {
         currentEntityIds.insert(entity->getId());
@@ -133,12 +136,12 @@ void EntityRenderer::renderEntity(const Entity& entity, float timeSinceLastUpdat
         return;
     }
 
-    // Determine palette based on owner
+    // Determine palette
     int paletteIndex = PaletteUtils::paletteIndexGame;
-    const auto owner = entity.getComponent<OwnerComponent>(OwnerComponent::key);
-    if (owner)
+    if (const auto colorComponent = entity.getComponent<ColorComponent>(ColorComponent::key))
     {
-        paletteIndex += owner->getPlayerId();
+        const bool isSelected = selectedEntityIds.contains(entity.getId());
+        paletteIndex = colorComponent->getPaletteIndex(isSelected);
     }
     float paletteTxy = PaletteUtils::getPaletteTxY(paletteIndex);
     glUniform1f(Shaders::worldShader.paletteTxYUnitUniformLoc, paletteTxy);

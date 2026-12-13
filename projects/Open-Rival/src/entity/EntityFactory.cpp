@@ -17,6 +17,7 @@
 #include "entity/components/BasicAnimationComponent.h"
 #include "entity/components/BuildingAnimationComponent.h"
 #include "entity/components/BuildingInteractionComponent.h"
+#include "entity/components/ColorComponent.h"
 #include "entity/components/DeathEffectComponent.h"
 #include "entity/components/EffectAnimationComponent.h"
 #include "entity/components/FlyerComponent.h"
@@ -41,6 +42,7 @@
 #include "game/PlayerState.h"
 #include "game/Tile.h"
 #include "game/UnitType.h"
+#include "gfx/PaletteUtils.h"
 
 namespace Rival {
 
@@ -96,6 +98,11 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     if (unitPlacement.player < PlayerStore::maxPlayers)
     {
         unit->attach(std::make_shared<OwnerComponent>(unitPlacement.player));
+        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame + unitPlacement.player));
+    }
+    else
+    {
+        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame));
     }
 
     // SightComponent
@@ -208,6 +215,9 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(
 
     // OwnerComponent
     building->attach(std::make_shared<OwnerComponent>(playerId));
+
+    // ColorComponent
+    building->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame + playerId));
 
     // SightComponent
     building->attach(std::make_shared<SightComponent>(sight));
