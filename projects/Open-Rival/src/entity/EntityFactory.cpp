@@ -278,11 +278,14 @@ std::shared_ptr<Entity> EntityFactory::createDecoration(const ObjectPlacement& o
     return obj;
 }
 
-std::shared_ptr<Entity> EntityFactory::createProjectile(
-        const AttackDef& attackDef, const ProjectileDef& projectileDef, Facing facing, const MapNode& target) const
+std::shared_ptr<Entity> EntityFactory::createProjectile(const AttackDef& attackDef,
+        const ProjectileDef& projectileDef,
+        int attackerId,
+        Facing facing,
+        const MapNode& target) const
 {
     // Create Entity
-    std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>(attackDef);
+    std::shared_ptr<Projectile> projectile = std::make_shared<Projectile>(attackDef, attackerId);
 
     // SpriteComponent
     std::shared_ptr<const Spritesheet> spritesheet = resources.getProjectileSpritesheet(projectileDef.texture);

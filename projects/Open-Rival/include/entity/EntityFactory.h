@@ -41,8 +41,11 @@ public:
 
     /** Creates a Projectile with the given properties.
      * `facing` is only used if the projectile is rendered with rotation. */
-    std::shared_ptr<Entity> createProjectile(
-            const AttackDef& attack, const ProjectileDef& projectileDef, Facing facing, const MapNode& target) const;
+    std::shared_ptr<Entity> createProjectile(const AttackDef& attack,
+            const ProjectileDef& projectileDef,
+            int attackerId,
+            Facing facing,
+            const MapNode& target) const;
 
     /** Creates an Effect at the given location. */
     std::shared_ptr<Entity> createEffect(

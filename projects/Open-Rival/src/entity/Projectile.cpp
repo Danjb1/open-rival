@@ -4,9 +4,10 @@
 
 namespace Rival {
 
-Projectile::Projectile(AttackDef attackDef)
+Projectile::Projectile(AttackDef attackDef, int attackerId)
     : Entity(staticEntityType, /* isBig = */ false)
     , attackDef(attackDef)
+    , attackerId(attackerId)
 {
 }
 

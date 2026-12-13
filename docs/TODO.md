@@ -22,6 +22,7 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
+- Melee units do not auto-target units from far enough away
 - Some death effects use incorrect sprite frames
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
@@ -29,13 +30,15 @@
 ## Features
 <!----------------------------------------------------------------------------->
 
+### Auto-Targeting
+
+- Respect "Fighting Area" - do not wander too far
+- Do not auto-target wall
+- Switch targets if the current target runs away and another one is closer
+
 ### Combat
 
-- Auto-targeting
-    - Melee units should attack units in sight range (?)
-    - Idle units should counterattack when attacked
-    - Respect "Fighting Area" - do not wander too far
-- Stand Ground button
+- Stand Ground button (stay in place, attack only reachable units)
 - Units should rest when idle (approx. 200 health in 30 seconds)
 - Allow attacking buildings
     - Any tile under the building should be a valid target

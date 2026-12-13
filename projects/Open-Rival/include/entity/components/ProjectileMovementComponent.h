@@ -43,8 +43,8 @@ public:
 
 private:
     void onProjectileArrived();
-    bool tryDamageEntityAtTarget(const AttackDef* attackDef) const;
-    bool tryApplySplashDamage(const AttackDef* attackDef) const;
+    bool tryDamageEntityAtTarget(const AttackDef* attackDef, int attackerId) const;
+    bool tryApplySplashDamage(const AttackDef* attackDef, int attackerId) const;
     void spawnImpactEffect() const;
     void playImpactSound(const std::string& soundName) const;
 

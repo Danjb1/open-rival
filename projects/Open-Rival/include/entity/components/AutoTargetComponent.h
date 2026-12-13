@@ -14,7 +14,7 @@ class AttackComponent;
 class MovementComponent;
 
 /**
- * Component that makes an idle Unit attack enemies that come within its range.
+ * Component that makes an idle Unit attack enemies that come within its range, or that attack it.
  *
  * Note that the range stat shown when a unit is selected is the range of the current attack, which is distinct from
  * the unit's own range. A unit with a reduced range can still use the full range of their attack, but they will not
@@ -47,6 +47,9 @@ public:
     void onTargetUnreachable(const Entity& target) override;
     // End AttackListener override
 
+    /** Called when our Entity is damaged by an attack. */
+    void onAttacked(int attackerId);
+
 public:
     static const std::string key;
 
@@ -56,6 +59,12 @@ private:
 
     void startListening();
     void stopListening();
+
+    /** Determines if the given Entity is an enemy that we can attack. */
+    bool isValidTarget(std::shared_ptr<const Entity> candidate) const;
+
+    /** Targets the given attacker, if valid. Unlike other targets, this can be outside of our range. */
+    bool tryCounterattack(int attackerId);
 
     /** Targets the nearest valid enemy within range, if any. */
     void tryAcquireTarget();
@@ -74,6 +83,9 @@ private:
 
     /** Whether an enemy may have come within range since we last looked. */
     bool isScanRequested = false;
+
+    /** The nearest Entity that has attacked us since our last update. */
+    int pendingAttackerId = -1;
 
     /** An enemy we failed to reach. This is ignored until it moves, otherwise we would keep trying to reach it. */
     int ignoredEntityId = -1;

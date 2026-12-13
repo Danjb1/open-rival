@@ -34,7 +34,7 @@ SCENARIO("Projectiles damage buildings", "[components][projectile-movement-compo
         attackDef.accuracy = 100;
 
         // The projectile is spawned next to its target, so it arrives immediately
-        auto projectile = std::make_shared<Projectile>(attackDef);
+        auto projectile = std::make_shared<Projectile>(attackDef, /* attackerId = */ -1);
         projectile->attach(std::make_shared<ProjectileMovementComponent>(
                 audioStore, audioSystem, MapNode { 4, 4 }, nullptr, std::make_shared<std::mt19937>(), nullptr));
 

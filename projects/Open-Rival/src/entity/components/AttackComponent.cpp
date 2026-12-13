@@ -191,7 +191,7 @@ void AttackComponent::deliverAttack()
         // targetEntity *should* always be valid at this point, since melee attacks can't target tiles
         if (targetEntity)
         {
-            AttackUtils::tryApplyAttack(*attackToUse, *targetEntity, *randomizer);
+            AttackUtils::tryApplyAttack(*attackToUse, *targetEntity, entity->getId(), *randomizer);
         }
     }
     else
@@ -228,7 +228,7 @@ void AttackComponent::spawnProjectile(const AttackDef& attackDef, const MapNode&
     const auto facingComponent = weakFacingComp.lock();
     const Facing facing = facingComponent ? facingComponent->getFacing() : MapUtils::getDir(pos, targetPos);
 
-    auto projectile = entityFactory->createProjectile(attackDef, *projectileDef, facing, targetPos);
+    auto projectile = entityFactory->createProjectile(attackDef, *projectileDef, entity->getId(), facing, targetPos);
     world->requestAddEntity(projectile, pos.x, pos.y);
 }
 

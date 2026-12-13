@@ -84,8 +84,10 @@ void ProjectileMovementComponent::onProjectileArrived()
     Projectile* projectile = entity->as<Projectile>();
     const AttackDef* attackDef = projectile->getAttackDef();
 
-    bool wasAnyTargetHit = tryDamageEntityAtTarget(attackDef);
-    wasAnyTargetHit |= tryApplySplashDamage(attackDef);
+    const int attackerId = projectile->getAttackerId();
+
+    bool wasAnyTargetHit = tryDamageEntityAtTarget(attackDef, attackerId);
+    wasAnyTargetHit |= tryApplySplashDamage(attackDef, attackerId);
 
     spawnImpactEffect();
 
@@ -97,7 +99,7 @@ void ProjectileMovementComponent::onProjectileArrived()
     entity->markForDeletion();
 }
 
-bool ProjectileMovementComponent::tryApplySplashDamage(const AttackDef* attackDef) const
+bool ProjectileMovementComponent::tryApplySplashDamage(const AttackDef* attackDef, int attackerId) const
 {
     bool wasAnyEntityDamaged = false;
     if (attackDef->hasSplashDamage)
@@ -106,13 +108,13 @@ bool ProjectileMovementComponent::tryApplySplashDamage(const AttackDef* attackDe
         for (std::shared_ptr<Entity> splashTarget : splashTargets)
         {
             wasAnyEntityDamaged |=
-                    AttackUtils::tryApplyAttack(*attackDef, *splashTarget, *randomizer, splashDamageMultiplier);
+                    AttackUtils::tryApplyAttack(*attackDef, *splashTarget, attackerId, *randomizer, splashDamageMultiplier);
         }
     }
     return wasAnyEntityDamaged;
 }
 
-bool ProjectileMovementComponent::tryDamageEntityAtTarget(const AttackDef* attackDef) const
+bool ProjectileMovementComponent::tryDamageEntityAtTarget(const AttackDef* attackDef, int attackerId) const
 {
     std::shared_ptr<Entity> targetEntity;
 
@@ -141,7 +143,7 @@ bool ProjectileMovementComponent::tryDamageEntityAtTarget(const AttackDef* attac
 
     if (targetEntity)
     {
-        return AttackUtils::tryApplyAttack(*attackDef, *targetEntity, *randomizer);
+        return AttackUtils::tryApplyAttack(*attackDef, *targetEntity, attackerId, *randomizer);
     }
 
     return false;

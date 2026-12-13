@@ -5,13 +5,15 @@
 
 #include "entity/Entity.h"
 #include "entity/components/ArmorComponent.h"
+#include "entity/components/AutoTargetComponent.h"
 #include "entity/components/HealthComponent.h"
 #include "game/AttackDef.h"
 #include "utils/MathUtils.h"
 
 namespace Rival { namespace AttackUtils {
 
-bool tryApplyAttack(const AttackDef& attackDef, Entity& target, std::mt19937& randomizer, float damageMultiplier)
+bool tryApplyAttack(
+        const AttackDef& attackDef, Entity& target, int attackerId, std::mt19937& randomizer, float damageMultiplier)
 {
     HealthComponent* healthComp = target.getComponent<HealthComponent>();
     if (!healthComp)
@@ -48,6 +50,11 @@ bool tryApplyAttack(const AttackDef& attackDef, Entity& target, std::mt19937& ra
 
     // Damage target
     healthComp->addHealth(-damage);
+
+    if (AutoTargetComponent* autoTargetComp = target.getComponent<AutoTargetComponent>())
+    {
+        autoTargetComp->onAttacked(attackerId);
+    }
 
     return true;
 }

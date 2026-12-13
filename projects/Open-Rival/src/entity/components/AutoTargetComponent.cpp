@@ -46,9 +46,18 @@ void AutoTargetComponent::destroy()
 
 void AutoTargetComponent::update(int)
 {
+    // Only respond to attacks that happened since our last update
+    const int attackerId = pendingAttackerId;
+    pendingAttackerId = -1;
+
     if (!shouldLookForTarget())
     {
         stopListening();
+        return;
+    }
+
+    if (attackerId != -1 && tryCounterattack(attackerId))
+    {
         return;
     }
 
@@ -73,6 +82,34 @@ void AutoTargetComponent::onProximityEvent(int entityId)
     {
         // Wait until our next update, so that we pick the nearest enemy regardless of the order in which they moved
         isScanRequested = true;
+    }
+}
+
+void AutoTargetComponent::onAttacked(int attackerId)
+{
+    const World* world = entity->getWorld();
+    const Entity* attacker = world ? world->getEntity(attackerId) : nullptr;
+    if (!attacker)
+    {
+        // Attacker no longer exists
+        return;
+    }
+
+    const Entity* pendingAttacker = world->getEntity(pendingAttackerId);
+    if (!pendingAttacker)
+    {
+        // No-one else has attacked us, so this becomes our new target
+        pendingAttackerId = attackerId;
+        return;
+    }
+
+    // Prefer the nearest attacker.
+    // Ties are resolved by ID so that the result is deterministic.
+    const int newDistance = MapUtils::getLogicalDistance(entity->getPos(), attacker->getPos());
+    const int pendingDistance = MapUtils::getLogicalDistance(entity->getPos(), pendingAttacker->getPos());
+    if (newDistance < pendingDistance || (newDistance == pendingDistance && attackerId < pendingAttackerId))
+    {
+        pendingAttackerId = attackerId;
     }
 }
 
@@ -130,6 +167,39 @@ void AutoTargetComponent::stopListening()
     isListening = false;
 }
 
+bool AutoTargetComponent::isValidTarget(std::shared_ptr<const Entity> candidate) const
+{
+    const auto attackComp = weakAttackComp.lock();
+
+    // TODO: Target buildings once attacking buildings is supported
+    if (!attackComp || !candidate || !candidate->as<Unit>() || !entity->getWorld()->areEnemies(*entity, *candidate)
+            || !attackComp->isValidTarget(candidate))
+    {
+        return false;
+    }
+
+    return candidate->getId() != ignoredEntityId || candidate->getPos() != ignoredEntityPos;
+}
+
+bool AutoTargetComponent::tryCounterattack(int attackerId)
+{
+    const auto attackComp = weakAttackComp.lock();
+    World* world = entity->getWorld();
+    if (!attackComp || !world)
+    {
+        return false;
+    }
+
+    std::shared_ptr<Entity> attacker = world->getMutableEntityShared(attackerId);
+    if (!isValidTarget(attacker))
+    {
+        return false;
+    }
+
+    attackComp->setTargetEntity(attacker);
+    return true;
+}
+
 void AutoTargetComponent::tryAcquireTarget()
 {
     const auto attackComp = weakAttackComp.lock();
@@ -146,13 +216,7 @@ void AutoTargetComponent::tryAcquireTarget()
     // Candidates are sorted by ID, so ties are always resolved in the same way.
     for (const auto& candidate : world->getMutableEntitiesInRadius(entity->getPos(), range))
     {
-        // TODO: Target buildings once attacking buildings is supported
-        if (!candidate->as<Unit>() || !world->areEnemies(*entity, *candidate) || !attackComp->isValidTarget(candidate))
-        {
-            continue;
-        }
-
-        if (candidate->getId() == ignoredEntityId && candidate->getPos() == ignoredEntityPos)
+        if (!isValidTarget(candidate))
         {
             continue;
         }

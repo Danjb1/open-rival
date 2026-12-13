@@ -9,7 +9,12 @@ class Entity;
 
 namespace AttackUtils {
 
-bool tryApplyAttack(const AttackDef& attackDef, Entity& target, std::mt19937& randomizer, float damageMultiplier = 1.f);
+/** Damages the target and notifies it of the attacker (which may no longer exist). */
+bool tryApplyAttack(const AttackDef& attackDef,
+        Entity& target,
+        int attackerId,
+        std::mt19937& randomizer,
+        float damageMultiplier = 1.f);
 
 }
 }  // namespace Rival
