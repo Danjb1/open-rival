@@ -30,12 +30,12 @@ const Animation* UnitConfig::getAnimation(UnitAnimationType animType) const
     return iter == animations.cend() ? nullptr : &iter->second;
 }
 
-std::shared_ptr<Unit> makeUnit()
+std::shared_ptr<Unit> makeUnit(int playerId)
 {
-    return makeUnit(defaultUnitConfig);
+    return makeUnit(defaultUnitConfig, playerId);
 }
 
-std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg)
+std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg, int playerId)
 {
     // Horrible hacks - these should live in some kind of TestResources or TestContext object
     // TODO: better still, just use the regular EntityFactory, don't try to be clever
@@ -50,7 +50,7 @@ std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg)
 
     auto unit = std::make_shared<Unit>(UnitType::Knight, "", false, 0.f);
     unit->attach(std::make_shared<HealthComponent>(100));
-    unit->attach(std::make_shared<OwnerComponent>(0));
+    unit->attach(std::make_shared<OwnerComponent>(playerId));
     unit->attach(std::make_shared<FacingComponent>(Facing::South));
     unit->attach(std::make_shared<SpriteComponent>(spritesheet, 0.f));
     unit->attach(std::make_shared<UnitAnimationComponent>(cfg));

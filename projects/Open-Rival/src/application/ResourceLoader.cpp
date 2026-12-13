@@ -95,7 +95,7 @@ const std::vector<std::string> textureNames = {
     // Projectiles
     "projectile_arrow.tga",
     "projectile_ballista.tga",
-    "projectile_boulder.tga ",
+    "projectile_boulder.tga",
     "projectile_cannonball.tga",
     "projectile_fire_arrow.tga",
     "projectile_fireball.tga",
@@ -346,10 +346,8 @@ std::shared_ptr<const Spritesheet> ResourceLoader::initCursorSpritesheet(const T
 
 std::shared_ptr<const Spritesheet> ResourceLoader::initPortraitSpritesheet(const TextureStore& textureStore)
 {
-    return std::make_shared<const Spritesheet>(textureStore.getTexture(txIndexPortraits),
-            GameInterface::portraitWidth,
-            GameInterface::portraitHeight,
-            1);
+    return std::make_shared<const Spritesheet>(
+            textureStore.getTexture(txIndexPortraits), GameInterface::portraitWidth, GameInterface::portraitHeight, 1);
 }
 
 std::shared_ptr<const Spritesheet> ResourceLoader::initHitboxSpritesheet(const TextureStore& textureStore)

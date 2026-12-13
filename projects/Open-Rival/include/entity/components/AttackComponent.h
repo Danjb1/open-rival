@@ -59,6 +59,9 @@ public:
     // End AnimationListener override
 
     void clearTarget();
+
+    bool hasValidCurrentOrRequestedTarget() const;
+
     bool isValidTarget(std::shared_ptr<const Entity> targetEntity) const;
     void setTargetEntity(std::weak_ptr<Entity> newTarget);
     void setTargetTile(const MapNode& newTargetTile);
@@ -74,7 +77,7 @@ private:
 
     void spawnProjectile(const AttackDef& attack, const MapNode& targetPos);
 
-    bool hasValidTarget() const;
+    bool hasValidCurrentTarget() const;
     void attackOrMoveToTarget();
     void switchToNewTarget();
     void updateCooldown(int delta);

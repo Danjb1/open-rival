@@ -44,8 +44,8 @@ class MockAudioStore final : public AudioStore
     }
 };
 
-std::shared_ptr<Unit> makeUnit();
+std::shared_ptr<Unit> makeUnit(int playerId = 0);
 
-std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg);
+std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg, int playerId = 0);
 
 }  // namespace EntityTestUtils

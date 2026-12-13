@@ -90,7 +90,7 @@ void AttackComponent::update(int delta)
         updateCooldown(delta);
     }
 
-    if (hasValidTarget())
+    if (hasValidCurrentTarget())
     {
         attackOrMoveToTarget();
     }
@@ -113,7 +113,7 @@ void AttackComponent::attackOrMoveToTarget()
     }
 }
 
-bool AttackComponent::hasValidTarget() const
+bool AttackComponent::hasValidCurrentTarget() const
 {
     if (std::shared_ptr<Entity> targetEntity = weakTargetEntity.lock())
     {
@@ -121,6 +121,11 @@ bool AttackComponent::hasValidTarget() const
     }
 
     return targetTile.isValid();
+}
+
+bool AttackComponent::hasValidCurrentOrRequestedTarget() const
+{
+    return hasValidCurrentTarget() || isValidTarget(weakRequestedTargetEntity.lock()) || requestedTargetTile.isValid();
 }
 
 bool AttackComponent::isValidTarget(std::shared_ptr<const Entity> targetEntity) const
@@ -164,7 +169,7 @@ bool AttackComponent::isValidTarget(std::shared_ptr<const Entity> targetEntity) 
 
 void AttackComponent::deliverAttack()
 {
-    if (!hasValidTarget())
+    if (!hasValidCurrentTarget())
     {
         // Target is no longer valid - abort!
         // This may result in ranged units performing their attack animation and then no projectile spawning,
@@ -236,7 +241,7 @@ void AttackComponent::switchToNewTarget()
     weakTargetEntity = weakRequestedTargetEntity;
     targetTile = requestedTargetTile;
 
-    if (hasChangedTarget && hasValidTarget())
+    if (hasChangedTarget && hasValidCurrentTarget())
     {
         // Reset movement restrictions when switching to a new target
         moveToTargetCooldown = 0;
@@ -370,6 +375,11 @@ void AttackComponent::tryMoveToTarget()
     {
         // Give up
         LOG_DEBUG_CATEGORY("movement", "Giving up reaching target at ({}, {})", targetPos.x, targetPos.y);
+        if (std::shared_ptr<Entity> targetEntity = weakTargetEntity.lock())
+        {
+            CollectionUtils::forEachWeakPtr<AttackListener>(
+                    listeners, [&](auto listener) { listener->onTargetUnreachable(*targetEntity); });
+        }
         clearTarget();
         return;
     }

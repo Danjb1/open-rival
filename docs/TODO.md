@@ -22,6 +22,7 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
+- Some death effects use incorrect sprite frames
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->
@@ -30,8 +31,11 @@
 
 ### Combat
 
-- Units should automatically target nearby enemies (using proximity listeners)
+- Auto-targeting
+    - Melee units should attack units in sight range (?)
+    - Idle units should counterattack when attacked
     - Respect "Fighting Area" - do not wander too far
+- Stand Ground button
 - Units should rest when idle (approx. 200 health in 30 seconds)
 - Allow attacking buildings
     - Any tile under the building should be a valid target

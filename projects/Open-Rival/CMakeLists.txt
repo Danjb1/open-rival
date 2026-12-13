@@ -35,6 +35,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/Unit.cpp
     src/entity/components/ArmorComponent.cpp
     src/entity/components/AttackComponent.cpp
+    src/entity/components/AutoTargetComponent.cpp
     src/entity/components/BasicAnimationComponent.cpp
     src/entity/components/BuildingAnimationComponent.cpp
     src/entity/components/BuildingInteractionComponent.cpp
@@ -205,6 +206,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/AnimationListener.h
     include/entity/components/ArmorComponent.h
     include/entity/components/AttackComponent.h
+    include/entity/components/AutoTargetComponent.h
     include/entity/components/AttackListener.h
     include/entity/components/BasicAnimationComponent.h
     include/entity/components/BuildingAnimationComponent.h

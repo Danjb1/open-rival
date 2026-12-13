@@ -13,6 +13,7 @@
 #include "entity/Unit.h"
 #include "entity/components/ArmorComponent.h"
 #include "entity/components/AttackComponent.h"
+#include "entity/components/AutoTargetComponent.h"
 #include "entity/components/BasicAnimationComponent.h"
 #include "entity/components/BuildingAnimationComponent.h"
 #include "entity/components/BuildingInteractionComponent.h"
@@ -135,6 +136,9 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
                 std::make_shared<AttackComponent>(resources, resources, audioSystem, shared_from_this(), randomizer);
         attackComponent->registerAttack(resources.getAttackDef(defaultAttackId));
         unit->attach(attackComponent);
+
+        // AutoTargetComponent
+        unit->attach(std::make_shared<AutoTargetComponent>(unitPlacement.range));
     }
 
     // VoiceComponent
