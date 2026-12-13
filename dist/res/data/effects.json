@@ -2,8 +2,8 @@
   "effects": {
     "corpse": {
       "animation": {
-        "endIndex": 52,
-        "startIndex": 51,
+        "endIndex": 58,
+        "startIndex": 57,
         "msPerFrame": 120
       },
       "layer": "ground",
@@ -33,22 +33,22 @@
     },
     "fire1": {
       "animation": {
-        "endIndex": 32,
-        "startIndex": 24
+        "endIndex": 38,
+        "startIndex": 30
       },
       "texture": "effects_common.tga"
     },
     "fire2": {
       "animation": {
-        "endIndex": 41,
-        "startIndex": 33
+        "endIndex": 47,
+        "startIndex": 39
       },
       "texture": "effects_common.tga"
     },
     "fire3": {
       "animation": {
-        "endIndex": 50,
-        "startIndex": 42
+        "endIndex": 56,
+        "startIndex": 48
       },
       "texture": "effects_common.tga"
     },
@@ -82,8 +82,8 @@
     },
     "sink": {
       "animation": {
-        "endIndex": 23,
-        "startIndex": 20
+        "endIndex": 29,
+        "startIndex": 26
       },
       "layer": "ground",
       "texture": "effects_common.tga"

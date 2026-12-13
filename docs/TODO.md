@@ -22,7 +22,6 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Some death effects use incorrect sprite frames
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->
