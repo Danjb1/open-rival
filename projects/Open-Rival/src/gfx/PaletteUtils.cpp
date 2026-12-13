@@ -20,9 +20,9 @@ static constexpr int numColorsPerPlayer = 6;
 static constexpr int p1ColorsIndex = 160;
 static constexpr int p2ColorsIndex = p1ColorsIndex + numColorsPerPlayer;
 
-// Extra player color sets, used for flashing units
-static constexpr int restingColorSet = 8;   // White
-static constexpr int selectedColorSet = 9;  // Orange
+// Colors that replace the player colors when a unit flashes
+static constexpr int restingColorsIndex = 208;  // White
+static constexpr int selectedColorsIndex = 12;  // Yellow to red
 
 void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
 {
@@ -33,11 +33,10 @@ void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
     data.push_back(static_cast<std::uint8_t>(col & 0x000000ff));
 }
 
-/** Adds a copy of the game palette, with player 1's colors replaced by the given player color set. */
-void addPlayerPalette(std::vector<std::uint8_t>& data, int colorSet)
+/** Adds a copy of the game palette, with player 1's colors replaced by the colors starting at the given index. */
+void addPlayerPalette(std::vector<std::uint8_t>& data, int colorsIndex)
 {
-    // This is the offset of the color set in the game palette, from the start of the "player colors" section
-    int playerColorOffset = colorSet * numColorsPerPlayer;
+    int playerColorOffset = colorsIndex - p1ColorsIndex;
 
     for (int i = 0; i < Palette::numColors; ++i)
     {
@@ -69,12 +68,12 @@ std::shared_ptr<const Texture> createPaletteTexture(Renderer* renderer)
     // So, we create a separate palette for each team, overwriting player 1's colours in the palette each time.
     for (int player = 0; player < PlayerStore::maxPlayers; ++player)
     {
-        addPlayerPalette(data, player);
+        addPlayerPalette(data, p1ColorsIndex + player * numColorsPerPlayer);
     }
 
     // Resting / selected units
-    addPlayerPalette(data, restingColorSet);
-    addPlayerPalette(data, selectedColorSet);
+    addPlayerPalette(data, restingColorsIndex);
+    addPlayerPalette(data, selectedColorsIndex);
 
     // Title screen
     for (int i = 0; i < Palette::numColors; ++i)

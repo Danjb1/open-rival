@@ -22,6 +22,7 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
+- Selected sprites are not quite rendered correctly
 - Catapult makes no sound when attacking (attacks.json)
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
