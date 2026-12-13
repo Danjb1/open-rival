@@ -309,7 +309,7 @@
       "damage": 12,
       "impactSound": "flash_light_hit",
       "name": "Flash Light - Necromancer",
-      "projectile": "flash_light_necromancer",
+      "projectile": "flash_light_greenskin",
       "projectileSpeed": 10,
       "range": 5,
       "reloadTime": 860,
