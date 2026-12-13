@@ -347,6 +347,57 @@ TEST_CASE("getTileDistance should return the correct distance between 2 tiles", 
     }
 }
 
+TEST_CASE("isInAutoTargetRange should match the original game", "[map-utils]")
+{
+    // Results measured in the original game, using a Knight at this (lower) tile
+    const MapNode origin = { 13, 9 };
+
+    SECTION("range 3")
+    {
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 14, 12 }, 3));
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 17, 9 }, 3));
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 16, 11 }, 3));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 13, 12 }, 3));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 19, 9 }, 3));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 17, 11 }, 3));
+    }
+
+    SECTION("range 5")
+    {
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 13, 13 }, 5));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 15, 13 }, 5));
+    }
+
+    SECTION("range 10")
+    {
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 28, 10 }, 10));
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 25, 13 }, 10));
+        REQUIRE(MapUtils::isInAutoTargetRange(origin, { 17, 16 }, 10));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 28, 11 }, 10));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 24, 15 }, 10));
+        REQUIRE_FALSE(MapUtils::isInAutoTargetRange(origin, { 13, 17 }, 10));
+    }
+
+    SECTION("the search radius encloses every tile in range")
+    {
+        for (int range = 1; range <= 10; ++range)
+        {
+            const int radius = MapUtils::getAutoTargetSearchRadius(range);
+            for (int x = 0; x < 50; ++x)
+            {
+                for (int y = 0; y < 50; ++y)
+                {
+                    const MapNode node = { x, y };
+                    if (MapUtils::isInAutoTargetRange(origin, node, range))
+                    {
+                        REQUIRE(MapUtils::getLogicalDistance(origin, node) <= radius);
+                    }
+                }
+            }
+        }
+    }
+}
+
 class TestBounds : public MapBounds
 {
 public:

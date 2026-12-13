@@ -22,7 +22,6 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Melee units do not auto-target units from far enough away
 - Some death effects use incorrect sprite frames
 - Menu background becomes stretched when resized (should keep aspect ratio)
 

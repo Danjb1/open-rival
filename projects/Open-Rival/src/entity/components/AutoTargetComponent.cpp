@@ -149,7 +149,9 @@ void AutoTargetComponent::startListening()
     }
 
     listeningPos = entity->getPos();
-    world->addProximityListener(std::dynamic_pointer_cast<ProximityListener>(shared_from_this()), listeningPos, range);
+    world->addProximityListener(std::dynamic_pointer_cast<ProximityListener>(shared_from_this()),
+            listeningPos,
+            MapUtils::getAutoTargetSearchRadius(range));
     isListening = true;
 }
 
@@ -214,14 +216,15 @@ void AutoTargetComponent::tryAcquireTarget()
 
     // Pick the nearest candidate.
     // Candidates are sorted by ID, so ties are always resolved in the same way.
-    for (const auto& candidate : world->getMutableEntitiesInRadius(entity->getPos(), range))
+    const MapNode& pos = entity->getPos();
+    for (const auto& candidate : world->getMutableEntitiesInRadius(pos, MapUtils::getAutoTargetSearchRadius(range)))
     {
-        if (!isValidTarget(candidate))
+        if (!MapUtils::isInAutoTargetRange(pos, candidate->getPos(), range) || !isValidTarget(candidate))
         {
             continue;
         }
 
-        const int distance = MapUtils::getLogicalDistance(entity->getPos(), candidate->getPos());
+        const int distance = MapUtils::getLogicalDistance(pos, candidate->getPos());
         if (distance < bestDistance)
         {
             bestTarget = candidate;

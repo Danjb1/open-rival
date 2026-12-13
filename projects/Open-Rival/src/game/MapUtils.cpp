@@ -232,6 +232,25 @@ bool isInSight(const MapNode& from, const MapNode& to, int sight)
     return offset.columns * offset.columns + offset.halfRows * offset.halfRows < 2 * sight * (sight - 1);
 }
 
+bool isInAutoTargetRange(const MapNode& from, const MapNode& to, int range)
+{
+    /*
+     * This is an approximation - found through much trial and error - which matches the original game in almost all
+     * cases. The original game uses a bespoke, roughly circular shape.
+     *
+     * One mismatch: a unit at (13, 9) with range 7 will not attack an enemy at (10, 4) in the original game.
+     */
+    const TileOffset offset = getTileOffset(from, to);
+    const int distSquared = (offset.columns * offset.columns) + (offset.halfRows * offset.halfRows);
+    return distSquared < 2 * (range * range) + (3 * range);
+}
+
+int getAutoTargetSearchRadius(int range)
+{
+    // No tile in range is more than this many columns or half-rows away
+    return 2 * range;
+}
+
 void forEachTileInSight(
         const MapNode& centre, int sight, const MapBounds& area, const std::function<void(const MapNode&)>& func)
 {

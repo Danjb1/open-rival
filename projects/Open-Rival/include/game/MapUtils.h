@@ -169,7 +169,7 @@ int getTileDistance(const MapNode& a, const MapNode& b);
  * Gets the "logical distance" between 2 MapNodes.
  *
  * For this method, north-south travel and east-west travel are more expensive than diagonal movement. This is what the
- * original game uses for range.
+ * original game uses for attack range.
  */
 int getLogicalDistance(const MapNode& a, const MapNode& b);
 
@@ -177,6 +177,16 @@ int getLogicalDistance(const MapNode& a, const MapNode& b);
  * Determines if a tile is within sight of another tile, for the given sight value.
  */
 bool isInSight(const MapNode& from, const MapNode& to, int sight);
+
+/**
+ * Determines if a tile is within auto-target range of another tile.
+ */
+bool isInAutoTargetRange(const MapNode& from, const MapNode& to, int range);
+
+/**
+ * Gets the logical distance (see `getLogicalDistance`) that encloses every tile within the given auto-target range.
+ */
+int getAutoTargetSearchRadius(int range);
 
 /**
  * Returns the tile reached by making a number of movements in a straight line.
