@@ -100,7 +100,19 @@ MAKE_ENUM_FLAGS(TilePassability)
 class Tile
 {
 public:
+    /** Texture index of the first full gold tile.
+     * There are `numGoldVariants` full gold tiles, each with `numGoldFrames` animation frames. */
+    static constexpr int goldTxIndex = 178;
+    static constexpr int numGoldVariants = 4;
+    static constexpr int numGoldFrames = 5;
+
     Tile(const TileType type, const std::uint8_t txIndex);
+
+    /** Determines if this is a gold tile that has not yet been mined. */
+    bool isFullGold() const
+    {
+        return type == TileType::Gold && txIndex < goldTxIndex + numGoldVariants * numGoldFrames;
+    }
 
     TileType type;
 

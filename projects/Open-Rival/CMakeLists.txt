@@ -90,6 +90,7 @@ set(OPEN_RIVAL_SOURCES
     src/gfx/Camera.cpp
     src/gfx/Color.cpp
     src/gfx/Font.cpp
+    src/gfx/GoldSparkleAnimator.cpp
     src/gfx/Image.cpp
     src/gfx/Palette.cpp
     src/gfx/PaletteUtils.cpp
@@ -271,6 +272,7 @@ set(OPEN_RIVAL_HEADERS
     include/gfx/Camera.h
     include/gfx/Color.h
     include/gfx/Font.h
+    include/gfx/GoldSparkleAnimator.h
     include/gfx/Image.h
     include/gfx/Palette.h
     include/gfx/PaletteUtils.h

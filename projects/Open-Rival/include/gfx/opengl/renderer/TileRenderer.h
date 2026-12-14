@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "game/Tile.h"
+#include "gfx/GoldSparkleAnimator.h"
 #include "gfx/RenderConstants.h"
 #include "gfx/opengl/renderable/SpriteRenderable.h"
 
@@ -30,13 +31,17 @@ public:
 
     TileRenderer(std::shared_ptr<const Spritesheet> spritesheet, std::shared_ptr<const Texture> paletteTexture);
 
-    void render(float timeSinceLastRender, const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight);
+    void render(float timeSinceLastRender,
+            const Camera& camera,
+            const std::vector<Tile>& tiles,
+            int mapWidth,
+            int mapHeight);
 
 private:
     void updateWaterPalettes(float timeSinceLastRender);
     bool needsUpdate() const;
     /** Uploads the tiles visible to the camera, and returns how many were uploaded. */
-    int sendDataToGpu(const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight) const;
+    int sendDataToGpu(const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight);
 
 private:
     static constexpr float timePerWaterFrame = 0.18f;
@@ -50,6 +55,8 @@ private:
     int waterIndex2 = 0;
     float timeSinceWaterShift = 0.f;
     int numTilesToDraw = 0;
+
+    GoldSparkleAnimator goldSparkleAnimator;
 };
 
 }  // namespace Rival

@@ -36,6 +36,7 @@ void TileRenderer::render(
         float timeSinceLastRender, const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight)
 {
     updateWaterPalettes(timeSinceLastRender);
+    goldSparkleAnimator.update(timeSinceLastRender);
 
     // Use textures
     glActiveTexture(GL_TEXTURE0 + 0);  // Texture unit 0
@@ -84,8 +85,7 @@ bool TileRenderer::needsUpdate() const
     return true;
 }
 
-int TileRenderer::sendDataToGpu(
-        const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight) const
+int TileRenderer::sendDataToGpu(const Camera& camera, const std::vector<Tile>& tiles, int mapWidth, int mapHeight)
 {
     // Find the first visible tiles.
     // We subtract 1 because we need to start drawing offscreen, to account
@@ -142,7 +142,11 @@ int TileRenderer::sendDataToGpu(
         {
 
             const auto& tile = tiles[tileIndex];
-            const int txIndex = tile.txIndex;
+            int txIndex = tile.txIndex;
+            if (tile.isFullGold())
+            {
+                txIndex += goldSparkleAnimator.getFrame(tileIndex);
+            }
 
             // Define vertex positions
             //    0------1

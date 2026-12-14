@@ -201,14 +201,6 @@
 
 - Units with more than 2 bars should display a plus sign in their overlay
 - Trees should animate (but not all in-sync)
-- Gold tile animations
-    - Each frame, call `Scenario.update`
-    - This should pick 20 tiles randomly from those that are visible
-    - Any gold tiles that get picked should be animated:
-        - Keep a list of goldTileAnimations
-        - Add an entry to this list
-        - Re-use logic from AnimationComponent
-    - Add an extra step to the TileRenderer to render these animations on top of the relevant gold tiles
 - Show "star" effect when sending troops somewhere
 - Boats should bob when stationary
 
