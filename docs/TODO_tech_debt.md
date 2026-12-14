@@ -7,9 +7,6 @@
 - Setup utilities should log debug output to a file (currently they use cout)
 - Graphical setup utility
 - Ability to re-run individual steps of the setup program
-- Consolidate "objects_*.tga" spritesheets
-    - Palisade, etc. look the same regardless of map type
-    - Could combine them all into one texture
 - Create (animated?) gold cursor for menus
 
 <!----------------------------------------------------------------------------->

@@ -24,6 +24,7 @@ set(OPEN_RIVAL_TEST_SOURCES
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestPassabilityMap.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestProjectileMovementComponent.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestRenderUtils.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestResourceMap.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestRestComponent.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestScenarioReader.cpp
     ${CMAKE_CURRENT_LIST_DIR}/src/tests/TestSightComponent.cpp

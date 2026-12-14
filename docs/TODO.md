@@ -94,13 +94,23 @@
 - Read building defaults from scenario
 - Show an error message and play a sound when trying to place in an invalid location
 - Buildings must be placed within 6 tiles of an existing building
+- When a building is placed, show an outline until the builder arrives, then play build animation
 - Shipyards must be placed on a coastline
 - Refresh wall variants after placing (or removing!) a wall
+
+### Resource Gathering
+
+- Gatherers should go to the nearest dropsite after harvesting
+- Gatherers disappear inside the dropsite for ~3 seconds
+- Gatherers spend ~7s mining gold
+- Each gold (item) is worth 25 gold (resource)
+- Gold tiles should become depleted as they are harvested
+- Trees should be replaced by treestumps when harvested
+- Cropland should be (temporarily) depleted when harvested
 
 ### Items
 
 - Units should have an InventoryComponent
-- Resource gathering
 - Training new units
 - Food consumption
 - Selling buildings

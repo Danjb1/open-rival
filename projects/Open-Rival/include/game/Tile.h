@@ -99,16 +99,12 @@ MAKE_ENUM_FLAGS(TilePassability)
 
 class Tile
 {
-
 public:
-    Tile(const TileType type, const std::uint8_t txIndex, std::uint16_t resourceCount);
+    Tile(const TileType type, const std::uint8_t txIndex);
 
     TileType type;
 
     std::uint8_t txIndex;
-
-private:
-    std::uint16_t resourceCount;
 };
 
 }  // namespace Rival

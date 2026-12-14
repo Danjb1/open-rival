@@ -396,6 +396,9 @@ protected:
     /** Called when this Entity is added to the game world, after component initialization. */
     virtual void onReady() {}
 
+    /** Called when this Entity is removed from the game world, after components have been notified. */
+    virtual void onRemovedFromWorld() {}
+
     /** Called when this Entity is removed from the game world, before component destruction. */
     virtual void onDestroy() {};
 

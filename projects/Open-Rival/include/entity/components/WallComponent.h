@@ -57,8 +57,8 @@ private:
     static constexpr int baseTxIndexElf = 48;
     static constexpr int baseTxIndexGreenskin = 33;
     static constexpr int baseTxIndexHuman = 42;
-    static constexpr int baseTxIndexPalisade = 32;
-    static constexpr int baseTxIndexGrate = 48;
+    static constexpr int baseTxIndexPalisade = 72;
+    static constexpr int baseTxIndexGrate = 88;
 
     WallVariant variant;
 };

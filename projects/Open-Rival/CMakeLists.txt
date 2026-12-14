@@ -32,6 +32,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/EntityFactory.cpp
     src/entity/Palisade.cpp
     src/entity/Projectile.cpp
+    src/entity/Tree.cpp
     src/entity/Unit.cpp
     src/entity/components/ArmorComponent.cpp
     src/entity/components/AttackComponent.cpp
@@ -81,6 +82,7 @@ set(OPEN_RIVAL_SOURCES
     src/game/PlayerContext.cpp
     src/game/PlayerState.cpp
     src/game/ProjectileDef.cpp
+    src/game/ResourceMap.cpp
     src/game/SpatialIndex.cpp
     src/game/Tile.cpp
     src/game/UnitDef.cpp
@@ -204,6 +206,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/EntityType.h
     include/entity/Palisade.h
     include/entity/Projectile.h
+    include/entity/Tree.h
     include/entity/Unit.h
     include/entity/components/AnimationListener.h
     include/entity/components/ArmorComponent.h
@@ -258,6 +261,7 @@ set(OPEN_RIVAL_HEADERS
     include/game/ProjectileDef.h
     include/game/ProximityListener.h
     include/game/Race.h
+    include/game/ResourceMap.h
     include/game/SpatialIndex.h
     include/game/Tile.h
     include/game/UnitDef.h

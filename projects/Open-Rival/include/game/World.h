@@ -9,6 +9,7 @@
 #include "game/MapUtils.h"
 #include "game/PassabilityMap.h"
 #include "game/PlayerState.h"
+#include "game/ResourceMap.h"
 #include "game/SpatialIndex.h"
 #include "game/Tile.h"
 #include "utils/EntityUtils.h"
@@ -181,6 +182,16 @@ public:
         return &passabilityMap;
     }
 
+    ResourceMap& getMutableResourceMap()
+    {
+        return resourceMap;
+    }
+
+    const ResourceMap& getResourceMap() const
+    {
+        return resourceMap;
+    }
+
     /** Determines if two Entities are hostile towards each other.
      * Monsters are enemies of every player, but not of each other. Entities with no owner (other than monsters) have no
      * enemies. */
@@ -204,6 +215,9 @@ private:
 
     std::vector<TilePassability> createPassability(int width, int height) const;
 
+    /** Adds a resource for every resource tile (gold and cropland). */
+    void initializeTileResources();
+
     /** Gets the team an Entity belongs to, or `noTeam` if it does not take part in combat. */
     int getTeam(const Entity& entity) const;
 
@@ -224,6 +238,7 @@ private:
 
     std::vector<Tile> tiles;
     PassabilityMap passabilityMap;
+    ResourceMap resourceMap;
     bool wilderness;
 
     /** Fog of war of each player, indexed by player ID. */

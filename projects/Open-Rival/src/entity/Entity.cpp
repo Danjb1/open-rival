@@ -56,6 +56,8 @@ void Entity::removedFromWorld()
         const auto& component = kv.second;
         component->onEntityRemovedFromWorld(world);
     }
+
+    onRemovedFromWorld();
 }
 
 void Entity::earlyUpdate()

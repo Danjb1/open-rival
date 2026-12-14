@@ -12,7 +12,7 @@ namespace Rival {
 // Creates an empty World
 World::World(int width, int height, bool wilderness)
     // Default to Grass everywhere
-    : tiles(std::vector<Tile>(width * height, Tile(TileType::Grass, 0, 0)))
+    : tiles(std::vector<Tile>(width * height, Tile(TileType::Grass, 0)))
     , passabilityMap(width, height, TilePassability::Clear)
     , wilderness(wilderness)
     , fogOfWar(PlayerStore::maxPlayers, FogOfWar(width, height))
@@ -31,6 +31,7 @@ World::World(int width, int height, bool wilderness, std::vector<Tile> tiles)
     , nextId(0)
     , spatialIndex(width, height)
 {
+    initializeTileResources();
 }
 
 std::vector<TilePassability> World::createPassability(int width, int height) const
@@ -64,6 +65,23 @@ std::vector<TilePassability> World::createPassability(int width, int height) con
     }
 
     return passability;
+}
+
+void World::initializeTileResources()
+{
+    for (int i = 0; i < tiles.size(); ++i)
+    {
+        const MapNode pos = { i % getWidth(), i / getWidth() };
+        if (tiles[i].type == TileType::Gold)
+        {
+            // TODO: Gold tiles loaded from save files may be partially depleted
+            resourceMap.addResource(ResourceType::Gold, pos, Resource::noEntity, Resource::fullGoldQuantity);
+        }
+        else if (tiles[i].type == TileType::Cropland)
+        {
+            resourceMap.addResource(ResourceType::Food, pos);
+        }
+    }
 }
 
 void World::onAllEntitiesCreated()

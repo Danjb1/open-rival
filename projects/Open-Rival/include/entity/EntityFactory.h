@@ -33,8 +33,10 @@ public:
             BuildingType buildingType, int playerId, WallVariant wallVariant = WallVariant::A) const;
 
     /** Creates a Palisade from raw data (e.g. read from a Scenario file). */
-    std::shared_ptr<Entity> createPalisade(
-            const BuildingPlacement& buildingPlacement, bool wilderness, bool isGrate) const;
+    std::shared_ptr<Entity> createPalisade(const BuildingPlacement& buildingPlacement, bool isGrate) const;
+
+    /** Creates a Tree. */
+    std::shared_ptr<Entity> createTree(bool wilderness) const;
 
     /** Creates a Decoration from raw data (e.g. read from a Scenario file). */
     std::shared_ptr<Entity> createDecoration(const ObjectPlacement& objPlacement, bool wilderness) const;

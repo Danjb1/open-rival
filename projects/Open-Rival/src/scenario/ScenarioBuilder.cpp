@@ -65,7 +65,16 @@ std::unique_ptr<World> ScenarioBuilder::build(std::shared_ptr<const EntityFactor
     // Initialize Objects
     for (const ObjectPlacement& objPlacement : data.objects)
     {
-        addDecoration(world.get(), objPlacement, *entityFactory);
+        if (objPlacement.type == 0x03)
+        {
+            // Tree
+            addTree(world.get(), objPlacement, *entityFactory);
+        }
+        else
+        {
+            // Decoration
+            addDecoration(world.get(), objPlacement, *entityFactory);
+        }
     }
 
     world->onAllEntitiesCreated();
@@ -164,7 +173,6 @@ Tile ScenarioBuilder::buildTile(TilePlacement& tile) const
 
     if (tile.resource == 0)
     {
-
         if (tile.type == 0x00)
         {
             // Grass
@@ -241,7 +249,7 @@ Tile ScenarioBuilder::buildTile(TilePlacement& tile) const
         throw std::runtime_error("Unknown tile resource: " + tile.resource);
     }
 
-    return Tile(type, txIndex, 0);
+    return Tile(type, txIndex);
 }
 
 void ScenarioBuilder::addUnit(
@@ -254,14 +262,14 @@ void ScenarioBuilder::addUnit(
 void ScenarioBuilder::addPalisade(
         World* world, const BuildingPlacement& buildingPlacement, const EntityFactory& entityFactory) const
 {
-    std::shared_ptr<Entity> building = entityFactory.createPalisade(buildingPlacement, world->isWilderness(), false);
+    std::shared_ptr<Entity> building = entityFactory.createPalisade(buildingPlacement, false);
     world->addEntity(building, buildingPlacement.x, buildingPlacement.y);
 }
 
 void ScenarioBuilder::addGrate(
         World* world, const BuildingPlacement& buildingPlacement, const EntityFactory& entityFactory) const
 {
-    std::shared_ptr<Entity> building = entityFactory.createPalisade(buildingPlacement, world->isWilderness(), true);
+    std::shared_ptr<Entity> building = entityFactory.createPalisade(buildingPlacement, true);
     world->addEntity(building, buildingPlacement.x, buildingPlacement.y);
 }
 
@@ -270,6 +278,13 @@ void ScenarioBuilder::addBuilding(
 {
     std::shared_ptr<Entity> building = entityFactory.createBuilding(buildingPlacement);
     world->addEntity(building, buildingPlacement.x, buildingPlacement.y);
+}
+
+void ScenarioBuilder::addTree(
+        World* world, const ObjectPlacement& objPlacement, const EntityFactory& entityFactory) const
+{
+    std::shared_ptr<Entity> tree = entityFactory.createTree(world->isWilderness());
+    world->addEntity(tree, objPlacement.x, objPlacement.y);
 }
 
 void ScenarioBuilder::addDecoration(

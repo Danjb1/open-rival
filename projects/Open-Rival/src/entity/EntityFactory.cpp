@@ -10,6 +10,7 @@
 #include "entity/Effect.h"
 #include "entity/Palisade.h"
 #include "entity/Projectile.h"
+#include "entity/Tree.h"
 #include "entity/Unit.h"
 #include "entity/components/ArmorComponent.h"
 #include "entity/components/AttackComponent.h"
@@ -249,14 +250,13 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(
     return building;
 }
 
-std::shared_ptr<Entity> EntityFactory::createPalisade(
-        const BuildingPlacement& buildingPlacement, bool wilderness, bool isGrate) const
+std::shared_ptr<Entity> EntityFactory::createPalisade(const BuildingPlacement& buildingPlacement, bool isGrate) const
 {
     // Create Entity
     std::shared_ptr<Palisade> building = std::make_shared<Palisade>(isGrate);
 
     // SpriteComponent
-    std::shared_ptr<const Spritesheet> spritesheet = resources.getObjectSpritesheet(wilderness);
+    std::shared_ptr<const Spritesheet> spritesheet = resources.getCommonObjectSpritesheet();
     building->attach(std::make_shared<SpriteComponent>(spritesheet));
 
     // WallComponent
@@ -269,6 +269,25 @@ std::shared_ptr<Entity> EntityFactory::createPalisade(
     return building;
 }
 
+std::shared_ptr<Entity> EntityFactory::createTree(bool wilderness) const
+{
+    // Create Entity
+    std::shared_ptr<Tree> tree = std::make_shared<Tree>();
+
+    // SpriteComponent
+    std::shared_ptr<const Spritesheet> spritesheet = resources.getObjectSpritesheet(wilderness);
+    tree->attach(std::make_shared<SpriteComponent>(spritesheet));
+
+    // TODO: AnimationComponent
+    // const Animation anim = getObjectAnimation(objPlacement.type, objPlacement.variant);
+    // obj->attach(std::make_shared<AnimationComponent>(anim));
+
+    // PassabilityComponent
+    tree->attach(std::make_shared<PassabilityComponent>(TilePassability::Tree));
+
+    return tree;
+}
+
 std::shared_ptr<Entity> EntityFactory::createDecoration(const ObjectPlacement& objPlacement, bool wilderness) const
 {
     // Create Entity
@@ -277,6 +296,7 @@ std::shared_ptr<Entity> EntityFactory::createDecoration(const ObjectPlacement& o
     // SpriteComponent
     if (objPlacement.type == 0xAF)
     {
+        // Ornamental object
         std::shared_ptr<const Spritesheet> spritesheet = resources.getCommonObjectSpritesheet();
         obj->attach(std::make_shared<SpriteComponent>(spritesheet));
     }
@@ -285,10 +305,6 @@ std::shared_ptr<Entity> EntityFactory::createDecoration(const ObjectPlacement& o
         std::shared_ptr<const Spritesheet> spritesheet = resources.getObjectSpritesheet(wilderness);
         obj->attach(std::make_shared<SpriteComponent>(spritesheet));
     }
-
-    // TODO: AnimationComponent
-    // const Animation anim = getObjectAnimation(objPlacement.type, objPlacement.variant);
-    // obj->attach(std::make_shared<AnimationComponent>(anim));
 
     // PassabilityComponent
     obj->attach(std::make_shared<PassabilityComponent>(TilePassability::Blocked));

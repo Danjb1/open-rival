@@ -2,10 +2,9 @@
 
 namespace Rival {
 
-Tile::Tile(const TileType type, const std::uint8_t txIndex, std::uint16_t resourceCount)
+Tile::Tile(const TileType type, const std::uint8_t txIndex)
     : type(type)
     , txIndex(txIndex)
-    , resourceCount(resourceCount)
 {
 }
 
