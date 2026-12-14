@@ -22,7 +22,6 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Flying units can't be selected (except by drag-select)
 - Catapult makes no sound when attacking (attacks.json)
 - Menu background becomes stretched when resized (should keep aspect ratio)
 

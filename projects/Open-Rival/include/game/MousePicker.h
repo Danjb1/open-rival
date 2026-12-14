@@ -91,6 +91,11 @@ private:
     void processDragSelectArea();
 
 private:
+    /** Logical distance from the tile under the mouse within which to look for entity hitboxes.
+     * Hitboxes extend upwards from an entity's tile, far enough for flying units (e.g. Balloon) that the mouse can be
+     * ~3 rows north of the entity's tile (6 half-rows), plus a margin for neighbouring columns. */
+    static constexpr int entitySearchRadius = 8;
+
     World& world;
     Camera& camera;
     Rect& viewport;

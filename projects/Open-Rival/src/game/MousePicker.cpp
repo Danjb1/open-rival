@@ -345,7 +345,7 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(
 
     // First, check to see if the mouse is inside an entity's hitbox.
     // As an optimisation, we only bother checking entities near the mouse position.
-    const auto entitiesNearMouse = world.getMutableEntitiesInRadius(tilePos, 1);
+    const auto entitiesNearMouse = world.getMutableEntitiesInRadius(tilePos, entitySearchRadius);
     std::shared_ptr<Entity> selectedEntity;
     for (const auto& e : entitiesNearMouse)
     {
