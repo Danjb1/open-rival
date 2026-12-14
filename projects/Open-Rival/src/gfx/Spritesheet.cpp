@@ -5,8 +5,13 @@
 
 namespace Rival {
 
-Spritesheet::Spritesheet(std::shared_ptr<const Texture> texture, int width, int height, int padding)
+Spritesheet::Spritesheet(std::shared_ptr<const Texture> texture,
+        int width,
+        int height,
+        int padding,
+        std::shared_ptr<const Texture> teamColorMask)
     : texture(texture)
+    , teamColorMask(teamColorMask)
     , width(width)
     , height(height)
     , padding(padding)

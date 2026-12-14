@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "utils/MathUtils.h"
+
 #include "setup-utils.h"
 
 namespace fs = std::filesystem;
@@ -253,11 +254,21 @@ void writeAtlas(const std::string& filename, TextureAtlasBuilder& builder, const
     atlasFile.close();
 }
 
+/** Gets the filename of the team color mask for the given image, e.g. "img_0001.tga" -> "img_0001_mask.tga". */
+std::string getMaskFilename(const std::string& imageName)
+{
+    fs::path maskName = imageName;
+    maskName.replace_extension();
+    return maskName.string() + "_mask.tga";
+}
+
 std::vector<NamedImage> readDefinitionFile(const std::string& imageDir,
         const fs::path& path,
+        bool loadMasks,
         bool& outAtlasMode,
         int& outPadding,
-        std::string& outPaletteName)
+        std::string& outPaletteName,
+        bool& outTeamColorMask)
 {
     std::ifstream file(path);
     std::string line;
@@ -289,17 +300,30 @@ std::vector<NamedImage> readDefinitionFile(const std::string& imageDir,
     }
 
     std::string paletteName = "game";
-    header >> paletteName;
+    bool teamColorMask = false;
+    std::string option;
+    while (header >> option)
+    {
+        if (option == "team_color_mask")
+        {
+            teamColorMask = true;
+        }
+        else
+        {
+            paletteName = option;
+        }
+    }
 
     // Pass metadata values back to the caller
     outAtlasMode = atlasMode;
     outPadding = padding;
     outPaletteName = paletteName;
+    outTeamColorMask = teamColorMask;
 
     // Load all sprites from the definition file
     while (std::getline(file, line))
     {
-        const std::string imageName = line;
+        const std::string imageName = loadMasks ? getMaskFilename(line) : line;
         Image sprite = Image::readImage(imageDir + "\\" + imageName);
 
         if (atlasMode)
@@ -475,8 +499,14 @@ void buildTexture(const fs::path& definitionFile, const std::string& imageDir, c
     bool atlasMode = false;
     int padding = 0;
     std::string paletteName;
-    std::vector<NamedImage> images = readDefinitionFile(
-            imageDir, definitionFile, /* out */ atlasMode, /* out */ padding, /* out */ paletteName);
+    bool teamColorMask = false;
+    std::vector<NamedImage> images = readDefinitionFile(imageDir,
+            definitionFile,
+            /* loadMasks = */ false,
+            /* out */ atlasMode,
+            /* out */ padding,
+            /* out */ paletteName,
+            /* out */ teamColorMask);
 
     // Create texture
     if (atlasMode)
@@ -485,8 +515,21 @@ void buildTexture(const fs::path& definitionFile, const std::string& imageDir, c
     }
     else
     {
-        createSpritesheetTexture(
-                outputDir, definitionFile.filename(), images, getPaletteByName(paletteName), padding);
+        createSpritesheetTexture(outputDir, definitionFile.filename(), images, getPaletteByName(paletteName), padding);
+
+        if (teamColorMask)
+        {
+            // Build the mask spritesheet with the same layout, so that both textures share texture co-ordinates
+            std::vector<NamedImage> masks = readDefinitionFile(imageDir,
+                    definitionFile,
+                    /* loadMasks = */ true,
+                    /* out */ atlasMode,
+                    /* out */ padding,
+                    /* out */ paletteName,
+                    /* out */ teamColorMask);
+            const fs::path maskDefinitionFilename = definitionFile.stem().string() + "_mask.def";
+            createSpritesheetTexture(outputDir, maskDefinitionFilename, masks, getPaletteByName(paletteName), padding);
+        }
     }
 }
 

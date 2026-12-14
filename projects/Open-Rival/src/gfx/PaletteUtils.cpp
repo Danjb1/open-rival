@@ -15,15 +15,6 @@ namespace Rival { namespace PaletteUtils {
 static const int texWidth = Palette::numColors;
 static const int texHeight = MathUtils::nextPowerOf2(numPalettes);
 
-// Player color info
-static constexpr int numColorsPerPlayer = 6;
-static constexpr int p1ColorsIndex = 160;
-static constexpr int p2ColorsIndex = p1ColorsIndex + numColorsPerPlayer;
-
-// Colors that replace the player colors when a unit flashes
-static constexpr int restingColorsIndex = 208;  // White
-static constexpr int selectedColorsIndex = 12;  // Yellow to red
-
 void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
 {
     // RGBA
@@ -33,10 +24,14 @@ void addColorToPalette(std::vector<std::uint8_t>& data, std::uint32_t col)
     data.push_back(static_cast<std::uint8_t>(col & 0x000000ff));
 }
 
-/** Adds a copy of the game palette, with player 1's colors replaced by the colors starting at the given index. */
-void addPlayerPalette(std::vector<std::uint8_t>& data, int colorsIndex)
+/** Adds a copy of the game palette, with player 1's colors replaced by the given player's colors. */
+void addPlayerPalette(std::vector<std::uint8_t>& data, int player)
 {
-    int playerColorOffset = colorsIndex - p1ColorsIndex;
+    const int p1ColorsIndex = getTeamColorsIndex(0);
+    const int p2ColorsIndex = getTeamColorsIndex(1);
+
+    // This is the offset of THIS player's colors in the game palette, from the start of the "player colors" section
+    const int playerColorOffset = getTeamColorsIndex(player) - p1ColorsIndex;
 
     for (int i = 0; i < Palette::numColors; ++i)
     {
@@ -64,16 +59,12 @@ std::shared_ptr<const Texture> createPaletteTexture(Renderer* renderer)
     data.reserve(paletteTextureBytes);
 
     // 1 palette per player...
-    // Since we are using indexed textures, the only way to render units in different colours is to change the palette.
-    // So, we create a separate palette for each team, overwriting player 1's colours in the palette each time.
+    // Entities use team color masks instead, but these are still used to render images without a mask in a player's
+    // colors (e.g. building placement previews).
     for (int player = 0; player < PlayerStore::maxPlayers; ++player)
     {
-        addPlayerPalette(data, p1ColorsIndex + player * numColorsPerPlayer);
+        addPlayerPalette(data, player);
     }
-
-    // Resting / selected units
-    addPlayerPalette(data, restingColorsIndex);
-    addPlayerPalette(data, selectedColorsIndex);
 
     // Title screen
     for (int i = 0; i < Palette::numColors; ++i)

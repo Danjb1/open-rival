@@ -56,6 +56,7 @@ void EntityRenderer::render(const Camera& camera, const EntityContainer& entityC
 
     // Restore the default palette
     glUniform1f(Shaders::worldShader.paletteTxYUnitUniformLoc, 0);
+    glUniform1i(Shaders::worldShader.teamColorIndexUniformLoc, -1);
 }
 
 void EntityRenderer::cleanUpStaleRenderables(const std::unordered_set<int>& validEntityIds)
@@ -136,15 +137,21 @@ void EntityRenderer::renderEntity(const Entity& entity, float timeSinceLastUpdat
         return;
     }
 
-    // Determine palette
-    int paletteIndex = PaletteUtils::paletteIndexGame;
-    if (const auto colorComponent = entity.getComponent<ColorComponent>(ColorComponent::key))
+    // Determine team colors.
+    // Entities always use the default palette; team color pixels (as determined by the mask) are recolored.
+    int teamColorsIndex = -1;
+    const auto colorComponent = entity.getComponent<ColorComponent>(ColorComponent::key);
+    const auto& teamColorMask = spriteComponent->getSpritesheet()->teamColorMask;
+    if (colorComponent && teamColorMask)
     {
         const bool isSelected = selectedEntityIds.contains(entity.getId());
-        paletteIndex = colorComponent->getPaletteIndex(isSelected);
+        teamColorsIndex = colorComponent->getTeamColorsIndex(isSelected);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, teamColorMask->getId());
     }
-    float paletteTxy = PaletteUtils::getPaletteTxY(paletteIndex);
-    glUniform1f(Shaders::worldShader.paletteTxYUnitUniformLoc, paletteTxy);
+    glUniform1i(Shaders::worldShader.teamColorIndexUniformLoc, teamColorsIndex);
+    glUniform1f(
+            Shaders::worldShader.paletteTxYUnitUniformLoc, PaletteUtils::getPaletteTxY(PaletteUtils::paletteIndexGame));
 
     // Use textures
     glActiveTexture(GL_TEXTURE0);
@@ -167,7 +174,7 @@ void EntityRenderer::renderEntity(const Entity& entity, float timeSinceLastUpdat
     // Render hitbox
     if (shouldRenderHitboxes() && isEntityUnderMouse(entity))
     {
-        glUniform1f(Shaders::worldShader.paletteTxYUnitUniformLoc, 0);  // Use default palette for hitboxes
+        glUniform1i(Shaders::worldShader.teamColorIndexUniformLoc, -1);  // Hitboxes have no team colors
         renderHitbox(entity);
     }
 }

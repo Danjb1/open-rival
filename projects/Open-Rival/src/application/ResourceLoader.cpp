@@ -151,10 +151,10 @@ ResourceLoader::ResourceLoader(const json& cfg, Renderer* renderer, FT_Library f
     resources.textures = loadTextures(renderer);
     resources.textureAtlases = loadTextureAtlases(renderer);
     resources.paletteTexture = initPaletteTexture(renderer);
-    resources.unitSpritesheets = initUnitSpritesheets(resources);
+    resources.unitSpritesheets = initUnitSpritesheets(resources, renderer);
     resources.projectileSpritesheets = initProjectileSpritesheets(resources);
     resources.effectSpritesheets = initEffectSpritesheets(resources);
-    resources.buildingSpritesheets = initBuildingSpritesheets(resources);
+    resources.buildingSpritesheets = initBuildingSpritesheets(resources, renderer);
     resources.tileSpritesheets = initTileSpritesheets(resources);
     resources.objectSpritesheets = initObjectSpritesheets(resources);
     resources.cursorSpritesheet = initCursorSpritesheet(resources);
@@ -221,18 +221,31 @@ std::shared_ptr<const Texture> ResourceLoader::initPaletteTexture(Renderer* rend
     return PaletteUtils::createPaletteTexture(renderer);
 }
 
+std::shared_ptr<const Texture> ResourceLoader::loadTeamColorMask(Renderer* renderer, int txIndex)
+{
+    // e.g. "unit_human_knight.tga" -> "unit_human_knight_mask.tga"
+    std::string maskName = textureNames[txIndex];
+    maskName.insert(maskName.size() - std::string(".tga").size(), "_mask");
+    return renderer->loadTexture(txDir + maskName);
+}
+
 std::unordered_map<BuildingType, std::shared_ptr<const Spritesheet>> ResourceLoader::initBuildingSpritesheets(
-        const TextureStore& textureStore)
+        const TextureStore& textureStore, Renderer* renderer)
 {
     std::unordered_map<BuildingType, std::shared_ptr<const Spritesheet>> spritesheets;
     int nextIndex = txIndexBuildings;
 
     auto createSpritesheets = [&](BuildingType first, BuildingType last) {
+        // All buildings of a race share a texture
+        const auto teamColorMask = loadTeamColorMask(renderer, nextIndex);
         for (int i = static_cast<int>(first); i <= static_cast<int>(last); ++i)
         {
             BuildingType buildingType = static_cast<BuildingType>(i);
-            auto spritesheet = std::make_shared<const Spritesheet>(
-                    textureStore.getTexture(nextIndex), RenderUtils::entityWidthPx, RenderUtils::entityHeightPx, 0);
+            auto spritesheet = std::make_shared<const Spritesheet>(textureStore.getTexture(nextIndex),
+                    RenderUtils::entityWidthPx,
+                    RenderUtils::entityHeightPx,
+                    0,
+                    teamColorMask);
             spritesheets.insert({ buildingType, spritesheet });
         }
     };
@@ -247,15 +260,18 @@ std::unordered_map<BuildingType, std::shared_ptr<const Spritesheet>> ResourceLoa
 }
 
 std::unordered_map<UnitType, std::shared_ptr<const Spritesheet>> ResourceLoader::initUnitSpritesheets(
-        const TextureStore& textureStore)
+        const TextureStore& textureStore, Renderer* renderer)
 {
     std::unordered_map<UnitType, std::shared_ptr<const Spritesheet>> spritesheets;
 
     for (int i = static_cast<int>(UnitType::First); i <= static_cast<int>(UnitType::Last); ++i)
     {
         UnitType unitType = static_cast<UnitType>(i);
-        auto spritesheet = std::make_shared<const Spritesheet>(
-                textureStore.getTexture(i), RenderUtils::entityWidthPx, RenderUtils::entityHeightPx, 0);
+        auto spritesheet = std::make_shared<const Spritesheet>(textureStore.getTexture(i),
+                RenderUtils::entityWidthPx,
+                RenderUtils::entityHeightPx,
+                0,
+                loadTeamColorMask(renderer, i));
         spritesheets.insert({ unitType, spritesheet });
     }
 

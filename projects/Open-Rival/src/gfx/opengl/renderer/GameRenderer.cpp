@@ -107,6 +107,8 @@ void GameRenderer::renderGame(int viewportWidth, int viewportHeight, const Frame
     glUniformMatrix4fv(Shaders::worldShader.viewProjMatrixUniformLoc, 1, GL_FALSE, &viewProjMatrix[0][0]);
     glUniform1i(Shaders::worldShader.texUnitUniformLoc, 0);
     glUniform1i(Shaders::worldShader.paletteTexUnitUniformLoc, 1);
+    glUniform1i(Shaders::worldShader.teamColorMaskUnitUniformLoc, 2);
+    glUniform1i(Shaders::worldShader.teamColorIndexUniformLoc, -1);
     glUniform1f(Shaders::worldShader.transparentIndex, Palette::globalTransparentColor);  // Enable transparency
 
     // Render Tiles

@@ -16,7 +16,7 @@ using namespace Rival;
 namespace TestColorComponent {
 
 constexpr int playerId = 2;
-constexpr int defaultPaletteIndex = PaletteUtils::paletteIndexGame + playerId;
+constexpr int defaultTeamColorsIndex = PaletteUtils::getTeamColorsIndex(playerId);
 
 void updateFor(Unit& unit, int ms)
 {
@@ -26,23 +26,23 @@ void updateFor(Unit& unit, int ms)
     }
 }
 
-SCENARIO("ColorComponent determines the palette to use for an Entity", "[components][color-component]")
+SCENARIO("ColorComponent determines the team colors to use for an Entity", "[components][color-component]")
 {
     GIVEN("A unit with a ColorComponent and a RestComponent")
     {
         World world(20, 20, false);
         std::shared_ptr<Unit> unit = EntityTestUtils::makeUnit(playerId);
         unit->attach(std::make_shared<RestComponent>());
-        unit->attach(std::make_shared<ColorComponent>(defaultPaletteIndex));
+        unit->attach(std::make_shared<ColorComponent>(defaultTeamColorsIndex));
         world.addEntity(unit, { 5, 5 });
 
         ColorComponent* colorComp = unit->requireComponent<ColorComponent>(ColorComponent::key);
 
         WHEN("the unit is not resting or selected")
         {
-            THEN("it uses the default palette")
+            THEN("it uses its team colors")
             {
-                REQUIRE(colorComp->getPaletteIndex(false) == defaultPaletteIndex);
+                REQUIRE(colorComp->getTeamColorsIndex(false) == defaultTeamColorsIndex);
             }
         }
 
@@ -50,35 +50,35 @@ SCENARIO("ColorComponent determines the palette to use for an Entity", "[compone
         {
             unit->requireComponent<HealthComponent>(HealthComponent::key)->addHealth(-50);
 
-            THEN("it flashes the resting palette")
+            THEN("it flashes the resting colors")
             {
-                REQUIRE(colorComp->getPaletteIndex(false) == PaletteUtils::paletteIndexResting);
+                REQUIRE(colorComp->getTeamColorsIndex(false) == PaletteUtils::teamColorsIndexResting);
                 updateFor(*unit, ColorComponent::flashIntervalMs);
-                REQUIRE(colorComp->getPaletteIndex(false) == defaultPaletteIndex);
+                REQUIRE(colorComp->getTeamColorsIndex(false) == defaultTeamColorsIndex);
                 updateFor(*unit, ColorComponent::flashIntervalMs);
-                REQUIRE(colorComp->getPaletteIndex(false) == PaletteUtils::paletteIndexResting);
+                REQUIRE(colorComp->getTeamColorsIndex(false) == PaletteUtils::teamColorsIndexResting);
             }
 
             AND_WHEN("the unit is selected")
             {
-                THEN("it flashes the selected palette instead")
+                THEN("it flashes the selected colors instead")
                 {
-                    REQUIRE(colorComp->getPaletteIndex(true) == PaletteUtils::paletteIndexSelected);
+                    REQUIRE(colorComp->getTeamColorsIndex(true) == PaletteUtils::teamColorsIndexSelected);
                     updateFor(*unit, ColorComponent::flashIntervalMs);
-                    REQUIRE(colorComp->getPaletteIndex(true) == defaultPaletteIndex);
+                    REQUIRE(colorComp->getTeamColorsIndex(true) == defaultTeamColorsIndex);
                 }
             }
         }
 
         WHEN("the unit is selected")
         {
-            THEN("it flashes the selected palette")
+            THEN("it flashes the selected colors")
             {
-                REQUIRE(colorComp->getPaletteIndex(true) == PaletteUtils::paletteIndexSelected);
+                REQUIRE(colorComp->getTeamColorsIndex(true) == PaletteUtils::teamColorsIndexSelected);
                 updateFor(*unit, ColorComponent::flashIntervalMs);
-                REQUIRE(colorComp->getPaletteIndex(true) == defaultPaletteIndex);
+                REQUIRE(colorComp->getTeamColorsIndex(true) == defaultTeamColorsIndex);
                 updateFor(*unit, ColorComponent::flashIntervalMs);
-                REQUIRE(colorComp->getPaletteIndex(true) == PaletteUtils::paletteIndexSelected);
+                REQUIRE(colorComp->getTeamColorsIndex(true) == PaletteUtils::teamColorsIndexSelected);
             }
         }
     }

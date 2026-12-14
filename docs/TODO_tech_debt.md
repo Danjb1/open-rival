@@ -56,6 +56,7 @@
 - Use [heirarchical pathfinding](https://factorio.com/blog/post/fff-317)
 - Optimise MapUtils::findNeighbors
 - getEntitiesInArea - for finding entities in the camera / drag-select Rect
+- Mask images could be saved as PNGs (much smaller file sizes)
 
 ### Portability
 

@@ -8,9 +8,9 @@ namespace Rival {
 
 const std::string ColorComponent::key = "color";
 
-ColorComponent::ColorComponent(int defaultPaletteIndex)
+ColorComponent::ColorComponent(int defaultTeamColorsIndex)
     : EntityComponent(key)
-    , defaultPaletteIndex(defaultPaletteIndex)
+    , defaultTeamColorsIndex(defaultTeamColorsIndex)
 {
 }
 
@@ -24,25 +24,25 @@ void ColorComponent::update(int delta)
     flashTimeElapsed = (flashTimeElapsed + delta) % (2 * flashIntervalMs);
 }
 
-int ColorComponent::getPaletteIndex(bool isSelected) const
+int ColorComponent::getTeamColorsIndex(bool isSelected) const
 {
     if (!isFlashOn())
     {
-        return defaultPaletteIndex;
+        return defaultTeamColorsIndex;
     }
 
     if (isSelected)
     {
-        return PaletteUtils::paletteIndexSelected;
+        return PaletteUtils::teamColorsIndexSelected;
     }
 
     const auto restComp = weakRestComp.lock();
     if (restComp && restComp->isResting())
     {
-        return PaletteUtils::paletteIndexResting;
+        return PaletteUtils::teamColorsIndexResting;
     }
 
-    return defaultPaletteIndex;
+    return defaultTeamColorsIndex;
 }
 
 bool ColorComponent::isFlashOn() const

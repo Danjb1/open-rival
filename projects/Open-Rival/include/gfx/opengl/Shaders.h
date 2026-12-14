@@ -83,6 +83,8 @@ public:
     GLint transparentIndex = -1;
     GLint waterShift1 = -1;
     GLint waterShift2 = -1;
+    GLint teamColorMaskUnitUniformLoc = -1;
+    GLint teamColorIndexUniformLoc = -1;
 
     static void init();
 

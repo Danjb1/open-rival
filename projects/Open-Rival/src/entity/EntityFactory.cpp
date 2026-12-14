@@ -98,11 +98,11 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     if (unitPlacement.player < PlayerStore::maxPlayers)
     {
         unit->attach(std::make_shared<OwnerComponent>(unitPlacement.player));
-        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame + unitPlacement.player));
+        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::getTeamColorsIndex(unitPlacement.player)));
     }
     else
     {
-        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame));
+        unit->attach(std::make_shared<ColorComponent>(PaletteUtils::getTeamColorsIndex(0)));
     }
 
     // SightComponent
@@ -217,7 +217,7 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(
     building->attach(std::make_shared<OwnerComponent>(playerId));
 
     // ColorComponent
-    building->attach(std::make_shared<ColorComponent>(PaletteUtils::paletteIndexGame + playerId));
+    building->attach(std::make_shared<ColorComponent>(PaletteUtils::getTeamColorsIndex(playerId)));
 
     // SightComponent
     building->attach(std::make_shared<SightComponent>(sight));

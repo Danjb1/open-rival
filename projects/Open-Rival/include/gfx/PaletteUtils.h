@@ -29,13 +29,25 @@ glm::vec4 fromHex(std::uint32_t hexValue);
 
 // Palette index constants
 constexpr int paletteIndexGame = 0;
-constexpr int paletteIndexResting = PlayerStore::maxPlayers;
-constexpr int paletteIndexSelected = paletteIndexResting + 1;
-constexpr int paletteIndexTitle = paletteIndexSelected + 1;
+constexpr int paletteIndexTitle = PlayerStore::maxPlayers;
 constexpr int paletteIndexLoading = paletteIndexTitle + 1;
 constexpr int paletteIndexMenu = paletteIndexLoading + 1;
 constexpr int paletteIndexHireTroops = paletteIndexMenu + 1;
 constexpr int numPalettes = paletteIndexHireTroops + 1;
+
+// Team colors.
+// Units and buildings are drawn using a set of 6 consecutive "team colors" from the game palette. A team color mask
+// determines which pixels use these colors (see image-extractor.cpp).
+constexpr int numTeamColors = 6;
+constexpr int teamColorsIndexFirstPlayer = 160;
+constexpr int teamColorsIndexResting = 208;  // White
+constexpr int teamColorsIndexSelected = 12;  // Yellow to red
+
+/** Gets the palette index of the first team color for the given player. */
+constexpr int getTeamColorsIndex(int playerId)
+{
+    return teamColorsIndexFirstPlayer + playerId * numTeamColors;
+}
 
 }  // namespace PaletteUtils
 }  // namespace Rival

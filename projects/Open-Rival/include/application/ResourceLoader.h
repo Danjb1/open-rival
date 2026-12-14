@@ -42,12 +42,13 @@ private:
     std::vector<std::shared_ptr<const Texture>> loadTextures(Renderer* renderer);
     std::vector<std::shared_ptr<const TextureAtlas>> loadTextureAtlases(Renderer* renderer);
     std::shared_ptr<const Texture> initPaletteTexture(Renderer* renderer);
+    std::shared_ptr<const Texture> loadTeamColorMask(Renderer* renderer, int txIndex);
 
     // Spritesheets
     std::unordered_map<BuildingType, std::shared_ptr<const Spritesheet>> initBuildingSpritesheets(
-            const TextureStore& textureStore);
+            const TextureStore& textureStore, Renderer* renderer);
     std::unordered_map<UnitType, std::shared_ptr<const Spritesheet>> initUnitSpritesheets(
-            const TextureStore& textureStore);
+            const TextureStore& textureStore, Renderer* renderer);
     std::unordered_map<std::string, std::shared_ptr<const Spritesheet>> initProjectileSpritesheets(
             const TextureStore& textureStore);
     std::unordered_map<std::string, std::shared_ptr<const Spritesheet>> initEffectSpritesheets(

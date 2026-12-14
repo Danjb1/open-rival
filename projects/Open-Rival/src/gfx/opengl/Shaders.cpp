@@ -95,6 +95,8 @@ void WorldShader::init()
     worldShader.transparentIndex = glGetUniformLocation(programId, "transparent_index");
     worldShader.waterShift1 = glGetUniformLocation(programId, "water_shift_1");
     worldShader.waterShift2 = glGetUniformLocation(programId, "water_shift_2");
+    worldShader.teamColorMaskUnitUniformLoc = glGetUniformLocation(programId, "team_color_mask");
+    worldShader.teamColorIndexUniformLoc = glGetUniformLocation(programId, "team_color_index");
 
     if (!worldShader.isValid())
     {
@@ -112,15 +114,17 @@ bool WorldShader::isValid() const
     }
 
     // Validate vertex attributes / uniforms
-    return validateVertexAttribute(vertexAttribLoc, "in_vertex")              //
-            && validateVertexAttribute(texCoordAttribLoc, "in_tex_coords")    //
-            && validateUniform(viewProjMatrixUniformLoc, "view_proj_matrix")  //
-            && validateUniform(texUnitUniformLoc, "tex")                      //
-            && validateUniform(paletteTexUnitUniformLoc, "palette")           //
-            && validateUniform(paletteTexUnitUniformLoc, "palette_txy")       //
-            && validateUniform(transparentIndex, "transparent_index")         //
-            && validateUniform(waterShift1, "water_shift_1")                  //
-            && validateUniform(waterShift2, "water_shift_2");
+    return validateVertexAttribute(vertexAttribLoc, "in_vertex")                //
+            && validateVertexAttribute(texCoordAttribLoc, "in_tex_coords")      //
+            && validateUniform(viewProjMatrixUniformLoc, "view_proj_matrix")    //
+            && validateUniform(texUnitUniformLoc, "tex")                        //
+            && validateUniform(paletteTexUnitUniformLoc, "palette")             //
+            && validateUniform(paletteTexUnitUniformLoc, "palette_txy")         //
+            && validateUniform(transparentIndex, "transparent_index")           //
+            && validateUniform(waterShift1, "water_shift_1")                    //
+            && validateUniform(waterShift2, "water_shift_2")                    //
+            && validateUniform(teamColorMaskUnitUniformLoc, "team_color_mask")  //
+            && validateUniform(teamColorIndexUniformLoc, "team_color_index");
 }
 
 ///////////////////////////////////////////////////////////////////////////

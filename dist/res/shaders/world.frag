@@ -3,6 +3,16 @@
 uniform sampler2D tex;
 uniform sampler2D palette;
 uniform float palette_txy;
+
+// A single-channel image used to determine which pixels change color based on the team.
+// Pixel values 0-5 correspond to color offsets; pixel values above that are ignored.
+uniform sampler2D team_color_mask;
+
+// Index of the first team color within the palette, or -1 if the texture has no team color mask.
+// `team_color_mask` uses this color as the base for its color offsets.
+uniform int team_color_index = -1;
+
+const int num_team_colors = 6;
 uniform float transparent_index = 0;
 uniform int water_shift_1;
 uniform int water_shift_2;
@@ -40,6 +50,16 @@ void main() {
     if (palette_index == transparent_index)
     {
         discard;
+    }
+
+    // Recolor team color pixels
+    if (team_color_index >= 0)
+    {
+        int team_color_offset = int(texture(team_color_mask, tex_coords).r * 255.0 + 0.5);
+        if (team_color_offset < num_team_colors)
+        {
+            palette_index = float(team_color_index + team_color_offset) / 255.0;
+        }
     }
 
     // Get the size of 1 pixel

@@ -40,6 +40,8 @@ A definition file specifies the mode of operation (`spritesheet` or `atlas`), an
 
 In spritesheet mode, all source images referenced by a definition file are padded to match the size of the first source image in the file. The resulting textures always have power-of-2 dimensions (the program chooses dimensions that waste as little space as possible).
 
+If the first line ends with `team_color_mask`, a second spritesheet (`NAME_mask.tga`) is also built from the team color mask of each source image (`IMAGE_mask.tga`, written by the image extractor). The game uses this to determine which pixels should be drawn in team colors.
+
 ### Atlas
 
 In atlas mode, source images of different sizes are arranged and packed together into the output texture, with the aim of wasting as little space as possible. A border is added around each image to help prevent texture bleeding.

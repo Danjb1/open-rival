@@ -13,7 +13,11 @@ class Texture;
 class Spritesheet
 {
 public:
-    Spritesheet(std::shared_ptr<const Texture> texture, int width, int height, int padding);
+    Spritesheet(std::shared_ptr<const Texture> texture,
+            int width,
+            int height,
+            int padding,
+            std::shared_ptr<const Texture> teamColorMask = nullptr);
 
     const std::vector<float> getTexCoords(int index) const;
 
@@ -31,6 +35,10 @@ public:
 
 public:
     std::shared_ptr<const Texture> texture;
+
+    /** Optional texture with the same layout as `texture`, holding the team color offset (0-5) of each pixel, or 255
+     * for pixels that are not team colors. */
+    std::shared_ptr<const Texture> teamColorMask;
 
 private:
     // Width of one image within the texture
