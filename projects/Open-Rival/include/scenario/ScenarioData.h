@@ -144,6 +144,8 @@ struct TilePlacement
     std::uint8_t type {};
     std::uint8_t resource {};
     std::uint8_t variant {};
+    /** Variant of a gold tile (0-3); 0 for other tiles. */
+    std::uint8_t resourceVariant {};
 };
 
 struct BuildingPlacement

@@ -664,6 +664,7 @@ TilePlacement ScenarioReader::parseTile()
 
     tile.resource = readByte(pos);
     tile.type = readByte(pos + 2);
+    tile.resourceVariant = readByte(pos + 3);
     tile.variant = readByte(pos + 4);
 
     return tile;

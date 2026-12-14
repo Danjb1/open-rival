@@ -234,9 +234,9 @@ Tile ScenarioBuilder::buildTile(TilePlacement& tile) const
     }
     else if (tile.resource == 1)
     {
-        // Gold
+        // Gold (each variant has 5 animation frames)
         type = TileType::Gold;
-        txIndex = 178;
+        txIndex = 178 + tile.resourceVariant * 5;
     }
     else if (tile.resource == 2)
     {

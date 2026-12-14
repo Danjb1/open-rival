@@ -201,7 +201,6 @@
 
 - Units with more than 2 bars should display a plus sign in their overlay
 - Trees should animate (but not all in-sync)
-- Respect Gold tile variants
 - Gold tile animations
     - Each frame, call `Scenario.update`
     - This should pick 20 tiles randomly from those that are visible
