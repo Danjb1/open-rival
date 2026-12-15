@@ -52,7 +52,7 @@ std::shared_ptr<Unit> makeUnit(const UnitConfig& cfg, int playerId)
     unit->attach(std::make_shared<HealthComponent>(100));
     unit->attach(std::make_shared<OwnerComponent>(playerId));
     unit->attach(std::make_shared<FacingComponent>(Facing::South));
-    unit->attach(std::make_shared<SpriteComponent>(spritesheet, 0.f));
+    unit->attach(std::make_shared<SpriteComponent>(spritesheet));
     unit->attach(std::make_shared<UnitAnimationComponent>(cfg));
     unit->attach(std::make_shared<WalkerComponent>());
     unit->attach(std::make_shared<PassabilityComponent>(TilePassability::GroundUnit));

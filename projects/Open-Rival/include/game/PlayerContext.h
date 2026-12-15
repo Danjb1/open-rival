@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
 #include <cstdint>
 #include <memory>
 #include <set>
@@ -42,6 +44,8 @@ struct PlayerContext
 {
     DragSelect dragSelect;
     MapNode tileUnderMouse { -1, -1 };
+    /** Mouse position in the world, in pixels. */
+    glm::vec2 mouseInWorldPx { 0.f, 0.f };
     std::weak_ptr<Entity> weakEntityUnderMouse;
     WeakMutableEntityList weakSelectedEntities;
 

@@ -15,6 +15,8 @@ class MovementComponent;
 class UnitInteractionComponent : public InteractionComponent
 {
 public:
+    using InteractionComponent::InteractionComponent;
+
     // Begin EntityComponent override
     void onEntityFirstAddedToWorld(World* world) override;
     // End EntityComponent override
@@ -29,6 +31,7 @@ public:
 private:
     bool attackTile(GameCommandInvoker& cmdInvoker, const PlayerContext& playerContext);
     bool moveToTile(GameCommandInvoker& cmdInvoker, const PlayerContext& playerContext);
+    void spawnIssueCommandEffectUnderMouse(const PlayerContext& playerContext) const;
 
 private:
     std::weak_ptr<MovementComponent> weakMovementComponent;

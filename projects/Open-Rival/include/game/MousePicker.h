@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
 #include <cstdint>
 #include <memory>
 #include <utility>
@@ -75,8 +77,10 @@ private:
 
     MapNode getTilePos(float mouseWorldX, float mouseWorldY);
 
-    std::weak_ptr<Entity> findEntityUnderMouse(
-            int mouseInViewportX, int mouseInViewportY, const MapNode& tilePos) const;
+    /** Gets the position in the world (in pixels) of a point in the viewport. */
+    glm::vec2 getWorldPosPx(int mouseInViewportX, int mouseInViewportY) const;
+
+    std::weak_ptr<Entity> findEntityUnderMouse(const glm::vec2& worldPosPx, const MapNode& tilePos) const;
     WeakMutableEntityList findEntitiesForDragSelect(const Rect& area) const;
 
     void selectEntities(WeakMutableEntityList& entities);

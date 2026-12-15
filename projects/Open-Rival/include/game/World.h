@@ -27,6 +27,7 @@ struct PendingEntity
     std::shared_ptr<Entity> entity;
     int x = 0;
     int y = 0;
+    bool isLocal = false;
 };
 
 /**
@@ -91,6 +92,14 @@ public:
      * The Entity will be added the next time `addPendingEntities` is called.
      */
     void requestAddEntity(std::shared_ptr<Entity> entity, int x, int y);
+
+    /**
+     * Schedules a local-only Entity (e.g. a UI effect) to be added to the world.
+     *
+     * Local Entities are given IDs from a separate range, so they do not affect the IDs of shared Entities in a net
+     * game. They must not influence the game simulation.
+     */
+    void requestAddLocalEntity(std::shared_ptr<Entity> entity, int x, int y);
 
     /**
      * Adds all pending Entities to the world immediately.
@@ -210,6 +219,8 @@ public:
     }
 
 private:
+    void addEntityInternal(std::shared_ptr<Entity> entity, const MapNode& pos, bool isLocal);
+
     SharedEntityList getEntitiesFromIds(const std::vector<int>& entityIds) const;
     SharedMutableEntityList getMutableEntitiesFromIds(const std::vector<int>& entityIds) const;
 
@@ -232,6 +243,9 @@ private:
     static constexpr int noTeam = -1;
     static constexpr int monsterTeam = PlayerStore::maxPlayers;
 
+    /** First ID given to local Entities; shared Entities should never reach this. */
+    static constexpr int firstLocalId = 1 << 30;
+
     /** Number of active iterations over the Entity list (iterations may be nested).
      * Mutable so that iteration can be tracked in const methods. */
     mutable int entityIterationDepth = 0;
@@ -245,6 +259,7 @@ private:
     std::vector<FogOfWar> fogOfWar;
 
     int nextId;
+    int nextLocalId = firstLocalId;
     std::vector<PendingEntity> pendingEntities;
     std::unordered_map<int, std::shared_ptr<Entity>> entitiesById;
     std::vector<std::shared_ptr<Entity>> entitiesList;

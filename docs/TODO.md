@@ -9,7 +9,7 @@
 - Play a sound when a building is selected
     - Create a BuildingVoiceComponent?
 
-### Training Units
+### Training UnitsR
 
 - Add training area to building UI
 - When training a unit, unit appears in UI with training meter
@@ -201,7 +201,6 @@
 
 - Units with more than 2 bars should display a plus sign in their overlay
 - Trees should animate (but not all in-sync)
-- Show "star" effect when sending troops somewhere
 - Boats should bob when stationary
 
 ### AI Players

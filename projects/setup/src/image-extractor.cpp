@@ -583,10 +583,13 @@ void extractImages(std::string inputFile, std::string outputDir)
         // Round image dimensions to nearest power of 2
         w = h = MathUtils::nextPowerOf2(w);
 
-        // It seems like the original game used 64x64px images everywhere.
-        // For simplicity, we do the same, with a couple of exceptions for images that can be smaller.
+        // Almost all game images expect to be rendered onto a 64x64px canvas. This is evident from the offset at which
+        // they get rendered by `IMAGES.DAT`. However, there are a couple of exceptions which we keep small:
+        //   1. Unit hitboxes
+        //   2. The "issue command" effect
         const bool isHitbox = i >= 612 && i <= 619;
-        if (!isHitbox && w < 64)
+        const bool isMovementIndicator = i >= 676 && i <= 681;
+        if (!isHitbox && !isMovementIndicator && w < 64)
         {
             w = h = 64;
         }

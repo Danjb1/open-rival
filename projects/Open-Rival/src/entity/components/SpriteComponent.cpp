@@ -6,10 +6,10 @@ namespace Rival {
 
 const std::string SpriteComponent::key = "sprite";
 
-SpriteComponent::SpriteComponent(std::shared_ptr<const Spritesheet> spritesheet, float offsetY)
+SpriteComponent::SpriteComponent(std::shared_ptr<const Spritesheet> spritesheet, glm::vec2 offset)
     : EntityComponent(key)
     , spritesheet(spritesheet)
-    , offsetY(offsetY)
+    , offset(offset)
 {
 }
 

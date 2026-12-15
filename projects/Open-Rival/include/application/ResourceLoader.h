@@ -81,13 +81,16 @@ public:
     static const std::string soundDir;
     static const std::string txDir;
 
+    /** Size of the movement indicator sprites, which are smaller than other effects. */
+    static constexpr int commandEffectSizePx = 32;
+
     // Texture indices
     static constexpr int txIndexUnits = 0;
     static constexpr int txIndexProjectiles = txIndexUnits + 50;
     static constexpr int txIndexTiles = txIndexProjectiles + 17;
     static constexpr int txIndexObjects = txIndexTiles + 4;
     static constexpr int txIndexEffects = txIndexObjects + 3;
-    static constexpr int txIndexCursors = txIndexEffects + 3;
+    static constexpr int txIndexCursors = txIndexEffects + 4;
     static constexpr int txIndexBuildings = txIndexCursors + 1;
     static constexpr int txIndexPortraits = txIndexBuildings + 3;
     static constexpr int txIndexHitbox = txIndexPortraits + 1;

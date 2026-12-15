@@ -19,7 +19,7 @@ DeathEffectComponent::DeathEffectComponent(
 std::shared_ptr<Entity> DeathEffectComponent::spawnEffect(Facing facing, float offsetY)
 {
     // Create the effect
-    std::shared_ptr<Entity> effect = entityFactory->createEffect(effectDef, facing, offsetY);
+    std::shared_ptr<Entity> effect = entityFactory->createEffect(effectDef, facing, { 0.f, offsetY });
 
     // Spawn it in the world
     World* world = entity->getWorld();

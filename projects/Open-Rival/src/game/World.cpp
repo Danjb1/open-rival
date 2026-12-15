@@ -101,31 +101,17 @@ void World::addEntity(std::shared_ptr<Entity> entity, int x, int y)
 
 void World::addEntity(std::shared_ptr<Entity> entity, const MapNode& pos)
 {
-    if (isIteratingEntities())
-    {
-        // Adding to the Entity list now would invalidate the iterator in use, so defer it instead
-        LOG_ERROR("Tried to add an Entity while iterating over Entities; use requestAddEntity instead");
-        requestAddEntity(entity, pos.x, pos.y);
-        return;
-    }
-
-    if (pos.x < 0 || pos.x >= getWidth() || pos.y < 0 || pos.y >= getHeight())
-    {
-        LOG_ERROR("Tried to add an Entity outside the map at ({}, {}); ignoring", pos.x, pos.y);
-        return;
-    }
-
-    entitiesList.push_back(entity);
-    entitiesById[nextId] = entity;
-    spatialIndex.addEntity({ nextId, pos, entity->isBig() });
-    entity->addedToWorld(this, nextId, pos);
-    spatialIndex.emitProximityEvent(nextId);
-    ++nextId;
+    addEntityInternal(entity, pos, /* isLocal = */ false);
 }
 
 void World::requestAddEntity(std::shared_ptr<Entity> entity, int x, int y)
 {
     pendingEntities.push_back({ entity, x, y });
+}
+
+void World::requestAddLocalEntity(std::shared_ptr<Entity> entity, int x, int y)
+{
+    pendingEntities.push_back({ entity, x, y, /* isLocal = */ true });
 }
 
 void World::addPendingEntities()
@@ -138,9 +124,33 @@ void World::addPendingEntities()
 
     for (const auto& pendingEntity : pendingEntities)
     {
-        addEntity(pendingEntity.entity, pendingEntity.x, pendingEntity.y);
+        addEntityInternal(pendingEntity.entity, { pendingEntity.x, pendingEntity.y }, pendingEntity.isLocal);
     }
     pendingEntities.clear();
+}
+
+void World::addEntityInternal(std::shared_ptr<Entity> entity, const MapNode& pos, bool isLocal)
+{
+    if (isIteratingEntities())
+    {
+        // Adding to the Entity list now would invalidate the iterator in use, so defer it instead
+        LOG_ERROR("Tried to add an Entity while iterating over Entities; use requestAddEntity instead");
+        pendingEntities.push_back({ entity, pos.x, pos.y, isLocal });
+        return;
+    }
+
+    if (pos.x < 0 || pos.x >= getWidth() || pos.y < 0 || pos.y >= getHeight())
+    {
+        LOG_ERROR("Tried to add an Entity outside the map at ({}, {}); ignoring", pos.x, pos.y);
+        return;
+    }
+
+    const int id = isLocal ? nextLocalId++ : nextId++;
+    entitiesList.push_back(entity);
+    entitiesById[id] = entity;
+    spatialIndex.addEntity({ id, pos, entity->isBig() });
+    entity->addedToWorld(this, id, pos);
+    spatialIndex.emitProximityEvent(id);
 }
 
 void World::removeEntity(std::shared_ptr<Entity> entity)

@@ -10,6 +10,7 @@
 #include "entity/components/OwnerComponent.h"
 #include "entity/components/VoiceComponent.h"
 #include "game/PlayerContext.h"
+#include "gfx/RenderUtils.h"
 
 namespace Rival {
 
@@ -76,6 +77,7 @@ bool UnitInteractionComponent::attackTile(GameCommandInvoker& cmdInvoker, const 
         // Issue the AttackCommand
         std::vector<int> entityIds = playerContext.getSelectedEntityIdsVector();
         cmdInvoker.dispatchCommand(std::make_shared<AttackCommand>(entityIds, playerContext.tileUnderMouse));
+        spawnIssueCommandEffectUnderMouse(playerContext);
         return true;
     }
 
@@ -96,10 +98,22 @@ bool UnitInteractionComponent::moveToTile(GameCommandInvoker& cmdInvoker, const 
         // Issue the MoveCommand
         std::vector<int> entityIds = playerContext.getSelectedEntityIdsVector();
         cmdInvoker.dispatchCommand(std::make_shared<MoveCommand>(entityIds, playerContext.tileUnderMouse));
+        spawnIssueCommandEffectUnderMouse(playerContext);
         return true;
     }
 
     return false;
+}
+
+void UnitInteractionComponent::spawnIssueCommandEffectUnderMouse(const PlayerContext& playerContext) const
+{
+    // Place the effect precisely under the mouse
+    const MapNode& tile = playerContext.tileUnderMouse;
+    const glm::vec2 tileCentrePx = {
+        static_cast<float>(RenderUtils::tileToPx_X(tile.x) + RenderUtils::tileWidthPx / 2),
+        static_cast<float>(RenderUtils::tileToPx_Y(tile.x, tile.y) + RenderUtils::tileHeightPx / 2),
+    };
+    spawnIssueCommandEffect(tile, playerContext.mouseInWorldPx - tileCentrePx);
 }
 
 }  // namespace Rival

@@ -162,7 +162,7 @@ void ProjectileMovementComponent::spawnImpactEffect() const
     float offsetY = 0;
 
     // Facing is irrelevant!
-    std::shared_ptr<Entity> effect = entityFactory->createEffect(*impactEffectDef, Facing::North, offsetY);
+    std::shared_ptr<Entity> effect = entityFactory->createEffect(*impactEffectDef, Facing::North, { 0.f, offsetY });
     World* world = entity->getWorld();
     world->requestAddEntity(effect, targetNode.x, targetNode.y);
 }

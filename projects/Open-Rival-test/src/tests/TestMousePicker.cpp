@@ -476,7 +476,7 @@ SCENARIO("Clicking an enemy building attacks it", "[mouse-picker]")
 
         auto building = std::make_shared<Building>(BuildingType::Castle, "Castle");
         building->attach(std::make_shared<OwnerComponent>(1));
-        building->attach(std::make_shared<BuildingInteractionComponent>());
+        building->attach(std::make_shared<BuildingInteractionComponent>(nullptr, nullptr));
         world.addEntity(building, 4, 4);
 
         WHEN("the building is clicked")
@@ -511,13 +511,13 @@ SCENARIO("Buildings cannot be ordered to attack", "[mouse-picker]")
     {
         auto ownBuilding = std::make_shared<Building>(BuildingType::Castle, "Castle");
         ownBuilding->attach(std::make_shared<OwnerComponent>(0));
-        ownBuilding->attach(std::make_shared<BuildingInteractionComponent>());
+        ownBuilding->attach(std::make_shared<BuildingInteractionComponent>(nullptr, nullptr));
         world.addEntity(ownBuilding, 10, 10);
         playerContext.weakSelectedEntities = { ownBuilding };
 
         auto enemyBuilding = std::make_shared<Building>(BuildingType::Castle, "Castle");
         enemyBuilding->attach(std::make_shared<OwnerComponent>(1));
-        enemyBuilding->attach(std::make_shared<BuildingInteractionComponent>());
+        enemyBuilding->attach(std::make_shared<BuildingInteractionComponent>(nullptr, nullptr));
         world.addEntity(enemyBuilding, 4, 4);
 
         setMousePos(input,

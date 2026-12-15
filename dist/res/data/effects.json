@@ -2,8 +2,8 @@
   "effects": {
     "corpse": {
       "animation": {
-        "endIndex": 58,
-        "startIndex": 57,
+        "endIndex": 52,
+        "startIndex": 51,
         "msPerFrame": 120
       },
       "layer": "ground",
@@ -33,22 +33,22 @@
     },
     "fire1": {
       "animation": {
-        "endIndex": 38,
-        "startIndex": 30
+        "endIndex": 32,
+        "startIndex": 24
       },
       "texture": "effects_common.tga"
     },
     "fire2": {
       "animation": {
-        "endIndex": 47,
-        "startIndex": 39
+        "endIndex": 41,
+        "startIndex": 33
       },
       "texture": "effects_common.tga"
     },
     "fire3": {
       "animation": {
-        "endIndex": 56,
-        "startIndex": 48
+        "endIndex": 50,
+        "startIndex": 42
       },
       "texture": "effects_common.tga"
     },
@@ -73,6 +73,15 @@
       },
       "texture": "effects_explosions_magic.tga"
     },
+    "issue_command": {
+      "animation": {
+        "endIndex": 5,
+        "startIndex": 0,
+        "msPerFrame": 80
+      },
+      "layer": "aboveFog",
+      "texture": "effects_command.tga"
+    },
     "lightning_impact": {
       "animation": {
         "endIndex": 127,
@@ -82,8 +91,8 @@
     },
     "sink": {
       "animation": {
-        "endIndex": 29,
-        "startIndex": 26
+        "endIndex": 23,
+        "startIndex": 20
       },
       "layer": "ground",
       "texture": "effects_common.tga"

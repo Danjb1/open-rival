@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "application/Resources.h"
+#include "entity/Effect.h"
 #include "entity/Entity.h"
 #include "entity/Projectile.h"
 #include "entity/components/ColorComponent.h"
@@ -41,19 +42,51 @@ void EntityRenderer::render(const Camera& camera, const EntityContainer& entityC
 {
     // Clearing keeps the allocated memory, so we don't need to allocate it again every frame
     currentEntityIds.clear();
+    entitiesAboveFog.clear();
 
     selectedEntityIds = playerContext.getSelectedEntityIds();
 
     entityContainer.forEachEntity([&](const auto& entity) {
         currentEntityIds.insert(entity->getId());
-        if (isEntityVisible(*entity, camera))
+        if (!isEntityVisible(*entity, camera))
         {
-            renderEntity(*entity, timeSinceLastUpdate);
+            return;
         }
+        if (isRenderedAboveFog(*entity))
+        {
+            entitiesAboveFog.push_back(entity.get());
+            return;
+        }
+        renderEntity(*entity, timeSinceLastUpdate);
     });
 
     cleanUpStaleRenderables(currentEntityIds);
+    restoreDefaultUniforms();
+}
 
+void EntityRenderer::renderAboveFog(float timeSinceLastUpdate)
+{
+    if (entitiesAboveFog.empty())
+    {
+        return;
+    }
+
+    for (const Entity* entity : entitiesAboveFog)
+    {
+        renderEntity(*entity, timeSinceLastUpdate);
+    }
+
+    restoreDefaultUniforms();
+}
+
+bool EntityRenderer::isRenderedAboveFog(const Entity& entity)
+{
+    const Effect* effect = entity.as<Effect>();
+    return effect && effect->getLayer() == EffectDef::Layer::AboveFog;
+}
+
+void EntityRenderer::restoreDefaultUniforms() const
+{
     // Restore the default palette
     glUniform1f(Shaders::worldShader.paletteTxYUnitUniformLoc, 0);
     glUniform1i(Shaders::worldShader.teamColorIndexUniformLoc, -1);
@@ -192,21 +225,24 @@ void EntityRenderer::sendDataToGpu(const Entity& entity,
     // Determine the frame of the texture to be rendered
     int txIndex = spriteComponent.getTxIndex();
 
+    // Sprites smaller than an entity are centred within the entity's bounds
+    const float width = static_cast<float>(renderable.spritesheet->getWidth());
+    const float height = static_cast<float>(renderable.spritesheet->getHeight());
+
     // Define vertex positions
     const MapNode& pos = entity.getPos();
     float x1 = static_cast<float>(RenderUtils::tileToPx_X(pos.x));
     float y1 = static_cast<float>(RenderUtils::tileToPx_Y(pos.x, pos.y));
-    x1 += static_cast<float>(RenderUtils::entityDrawOffsetX);
-    y1 += static_cast<float>(RenderUtils::entityDrawOffsetY);
-    y1 += spriteComponent.getOffsetY();
+    x1 += RenderUtils::entityDrawOffsetX + (RenderUtils::entityWidthPx - width) / 2.f;
+    y1 += RenderUtils::entityDrawOffsetY + (RenderUtils::entityHeightPx - height) / 2.f;
+    x1 += spriteComponent.getOffset().x;
+    y1 += spriteComponent.getOffset().y;
 
     glm::vec2 lerpOffset = getLerpOffset(entity, timeSinceLastUpdate);
     spriteComponent.lastLerpOffset = lerpOffset;
     x1 += lerpOffset.x;
     y1 += lerpOffset.y;
 
-    const float width = static_cast<float>(RenderUtils::entityWidthPx);
-    const float height = static_cast<float>(RenderUtils::entityHeightPx);
     const float x2 = x1 + width;
     const float y2 = y1 + height;
     float z = RenderUtils::getEntityZ(pos.x, pos.y) + entity.getZOffset();

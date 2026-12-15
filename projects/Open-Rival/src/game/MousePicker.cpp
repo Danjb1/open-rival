@@ -188,9 +188,10 @@ void MousePicker::handleMouse()
     float mouseCameraY = getMouseInCameraY(normalizedMouseY);
 
     // Figure out what's under the mouse
+    playerContext.mouseInWorldPx = getWorldPosPx(mouseInViewportX, mouseInViewportY);
     playerContext.tileUnderMouse = getTilePos(mouseCameraX, mouseCameraY);
     playerContext.weakEntityUnderMouse =
-            findEntityUnderMouse(mouseInViewportX, mouseInViewportY, playerContext.tileUnderMouse);
+            findEntityUnderMouse(playerContext.mouseInWorldPx, playerContext.tileUnderMouse);
 }
 
 float MousePicker::getMouseInCameraX(float normalizedMouseX)
@@ -331,18 +332,19 @@ MapNode MousePicker::getTilePos(float mouseCameraX, float mouseCameraY)
     return { tileX, tileY };
 }
 
-std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(
-        int mouseInViewportX, int mouseInViewportY, const MapNode& tilePos) const
+glm::vec2 MousePicker::getWorldPosPx(int mouseInViewportX, int mouseInViewportY) const
 {
     // Find the camera position, in pixels
     float cameraX_px = RenderUtils::cameraToPx_X(camera.getLeft());
     float cameraY_px = RenderUtils::cameraToPx_Y(camera.getTop());
 
-    // Find the mouse position in the world by reversing the camera transform
+    // Reverse the camera transform
     float zoom = camera.getZoom();
-    float mouseInWorldX = cameraX_px + (mouseInViewportX / zoom);
-    float mouseInWorldY = cameraY_px + (mouseInViewportY / zoom);
+    return { cameraX_px + (mouseInViewportX / zoom), cameraY_px + (mouseInViewportY / zoom) };
+}
 
+std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(const glm::vec2& worldPosPx, const MapNode& tilePos) const
+{
     // First, check to see if the mouse is inside an entity's hitbox.
     // As an optimisation, we only bother checking entities near the mouse position.
     const auto entitiesNearMouse = world.getMutableEntitiesInRadius(tilePos, entitySearchRadius);
@@ -356,7 +358,7 @@ std::weak_ptr<Entity> MousePicker::findEntityUnderMouse(
         }
 
         const Rect& hitbox = hitboxComponent->getHitbox();
-        if (hitbox.contains(mouseInWorldX, mouseInWorldY))
+        if (hitbox.contains(worldPosPx.x, worldPosPx.y))
         {
             selectedEntity = e;
 

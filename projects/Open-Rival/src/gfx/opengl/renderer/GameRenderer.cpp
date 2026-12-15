@@ -121,6 +121,9 @@ void GameRenderer::renderGame(int viewportWidth, int viewportHeight, const Frame
     // This covers everything rendered so far, so we can skip depth testing.
     glDisable(GL_DEPTH_TEST);
     fogRenderer.render(camera, world, game.isBlackLayerEnabled(), game.isFogLayerEnabled());
+
+    // Render Entities that should not be covered by the fog
+    entityRenderer.renderAboveFog(frameTiming.timeSinceLastUpdate);
     glEnable(GL_DEPTH_TEST);
 
     // Render Map Borders (after the fog, so they are not covered by it)

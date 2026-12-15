@@ -42,8 +42,8 @@ void Effect::onAnimationFinished()
 
 float Effect::getZOffset() const
 {
-    // Overlay effects should be rendered on top of other entities!
-    return effectDef.layer == EffectDef::Layer::Overlay ? RenderUtils::zOffsetEffects : 0.f;
+    // Non-ground effects should be rendered on top of other entities!
+    return effectDef.layer == EffectDef::Layer::Ground ? 0.f : RenderUtils::zOffsetEffects;
 }
 
 }  // namespace Rival

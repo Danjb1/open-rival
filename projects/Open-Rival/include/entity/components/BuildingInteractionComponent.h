@@ -10,6 +10,8 @@ namespace Rival {
 class BuildingInteractionComponent : public InteractionComponent
 {
 public:
+    using InteractionComponent::InteractionComponent;
+
     // Begin InteractionComponent override
     void onSelected(const PlayerStore& playerStore, bool isLeader) override;
     bool onTileClicked(GameCommandInvoker& cmdInvoker,

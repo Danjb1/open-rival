@@ -20,7 +20,7 @@ class Renderer;
 class SpriteComponent : public EntityComponent
 {
 public:
-    SpriteComponent(std::shared_ptr<const Spritesheet> spritesheet, float offsetY = 0.f);
+    SpriteComponent(std::shared_ptr<const Spritesheet> spritesheet, glm::vec2 offset = { 0.f, 0.f });
 
     std::shared_ptr<const Spritesheet> getSpritesheet() const
     {
@@ -31,9 +31,10 @@ public:
 
     void setTxIndex(int txIndex);
 
-    float getOffsetY() const
+    /** Rendering offset from the Entity's position, in pixels. */
+    glm::vec2 getOffset() const
     {
-        return offsetY;
+        return offset;
     }
 
 public:
@@ -47,7 +48,7 @@ public:
 
 private:
     std::shared_ptr<const Spritesheet> spritesheet;
-    float offsetY = 0.f;
+    glm::vec2 offset = { 0.f, 0.f };
     int txIndex = 0;
 };
 

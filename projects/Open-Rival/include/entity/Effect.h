@@ -39,6 +39,11 @@ public:
 
     float getZOffset() const override;
 
+    EffectDef::Layer getLayer() const
+    {
+        return effectDef.layer;
+    }
+
 private:
     const EffectDef& effectDef;
 

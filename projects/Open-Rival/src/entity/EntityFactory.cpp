@@ -157,7 +157,8 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
     unit->attach(std::make_shared<HitboxComponent>(unitDef->hitboxWidth, unitDef->hitboxHeight));
 
     // UnitInteractionComponent
-    unit->attach(std::make_shared<UnitInteractionComponent>());
+    unit->attach(
+            std::make_shared<UnitInteractionComponent>(shared_from_this(), resources.getEffectDef(issueCommandEffect)));
 
     // InventoryComponent
     if (!unitDef->isVehicle)
@@ -242,7 +243,8 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(
     building->attach(std::make_shared<PassabilityComponent>(TilePassability::Building));
 
     // BuildingInteractionComponent
-    building->attach(std::make_shared<BuildingInteractionComponent>());
+    building->attach(std::make_shared<BuildingInteractionComponent>(
+            shared_from_this(), resources.getEffectDef(issueCommandEffect)));
 
     // PortraitComponent
     building->attach(std::make_shared<PortraitComponent>(buildingDef->portraitId));
@@ -358,14 +360,14 @@ std::shared_ptr<Entity> EntityFactory::createProjectile(const AttackDef& attackD
     return projectile;
 }
 
-std::shared_ptr<Entity> EntityFactory::createEffect(const EffectDef& effectDef, Facing facing, float offsetY) const
+std::shared_ptr<Entity> EntityFactory::createEffect(const EffectDef& effectDef, Facing facing, glm::vec2 offset) const
 {
     // Create Entity
     std::shared_ptr<Effect> effect = std::make_shared<Effect>(effectDef);
 
     // SpriteComponent
     std::shared_ptr<const Spritesheet> spritesheet = resources.getEffectSpritesheet(effectDef.texture);
-    auto spriteComponent = std::make_shared<SpriteComponent>(spritesheet, offsetY);
+    auto spriteComponent = std::make_shared<SpriteComponent>(spritesheet, offset);
     effect->attach(spriteComponent);
 
     // FacingComponent

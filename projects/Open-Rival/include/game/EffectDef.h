@@ -16,7 +16,10 @@ public:
         Ground,
 
         // Layer used for overlay effects, e.g. explosions
-        Overlay
+        Overlay,
+
+        // Layer used for effects that should be rendered above the fog, e.g. movement indicators
+        AboveFog
     };
 
     static EffectDef fromJson(const json& j);

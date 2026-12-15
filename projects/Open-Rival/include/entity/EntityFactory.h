@@ -1,5 +1,7 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
 #include <memory>
 #include <random>
 
@@ -49,9 +51,9 @@ public:
             Facing facing,
             const MapNode& target) const;
 
-    /** Creates an Effect at the given location. */
+    /** Creates an Effect, rendered with the given offset (in pixels) from its tile. */
     std::shared_ptr<Entity> createEffect(
-            const EffectDef& effectDef, Facing facing = Facing::North, float offsetY = 0.f) const;
+            const EffectDef& effectDef, Facing facing = Facing::North, glm::vec2 offset = { 0.f, 0.f }) const;
 
 private:
     std::shared_ptr<Entity> createBuilding(BuildingType buildingType,
@@ -66,6 +68,9 @@ private:
     BuildingType getBuildingType(std::uint8_t buildingType) const;
 
 private:
+    /** Name of the effect spawned when a command is issued. */
+    static constexpr const char* issueCommandEffect = "issue_command";
+
     const Resources& resources;
     AudioSystem& audioSystem;
     std::shared_ptr<std::mt19937> randomizer;

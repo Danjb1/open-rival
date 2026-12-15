@@ -123,6 +123,7 @@ const std::vector<std::string> textureNames = {
     "objects_wilderness.tga",
 
     // Effects
+    "effects_command.tga",
     "effects_common.tga",
     "effects_explosions.tga",
     "effects_explosions_magic.tga",
@@ -302,8 +303,10 @@ std::unordered_map<std::string, std::shared_ptr<const Spritesheet>> ResourceLoad
     for (int i = txIndexEffects; i < txIndexCursors; ++i)
     {
         std::string texName = textureNames[i];
-        auto spritesheet = std::make_shared<const Spritesheet>(
-                textureStore.getTexture(i), RenderUtils::entityWidthPx, RenderUtils::entityHeightPx, 0);
+
+        // Most effects are entity-sized, but the movement indicator is smaller
+        const int spriteSize = texName == "effects_command.tga" ? commandEffectSizePx : RenderUtils::entityWidthPx;
+        auto spritesheet = std::make_shared<const Spritesheet>(textureStore.getTexture(i), spriteSize, spriteSize, 0);
         spritesheets.insert({ texName, spritesheet });
     }
 

@@ -12,7 +12,18 @@ EffectDef EffectDef::fromJson(const json& j)
     effectDef.shouldUseAngle = j.value("useAngle", false);
 
     const std::string layerStr = j.value("layer", "");
-    effectDef.layer = (layerStr == "ground") ? Layer::Ground : Layer::Overlay;
+    if (layerStr == "ground")
+    {
+        effectDef.layer = Layer::Ground;
+    }
+    else if (layerStr == "aboveFog")
+    {
+        effectDef.layer = Layer::AboveFog;
+    }
+    else
+    {
+        effectDef.layer = Layer::Overlay;
+    }
 
     return effectDef;
 }

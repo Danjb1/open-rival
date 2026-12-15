@@ -1,14 +1,19 @@
 #pragma once
 
+#include <glm/vec2.hpp>
+
 #include <memory>
 #include <string>
 
 #include "commands/GameCommand.h"
 #include "entity/components/EntityComponent.h"
+#include "game/MapUtils.h"
 #include "game/PlayerState.h"
 
 namespace Rival {
 
+class EffectDef;
+class EntityFactory;
 class OwnerComponent;
 class VoiceComponent;
 struct PlayerContext;
@@ -19,7 +24,8 @@ struct PlayerContext;
 class InteractionComponent : public EntityComponent
 {
 public:
-    InteractionComponent();
+    /** `issueCommandEffectDef` is the effect spawned when a command is issued, and may be null. */
+    InteractionComponent(std::shared_ptr<const EntityFactory> entityFactory, const EffectDef* issueCommandEffectDef);
 
     // Begin EntityComponent override
     virtual void onEntityFirstAddedToWorld(World* world) override;
@@ -55,6 +61,9 @@ protected:
     /** Determines if this Entity belongs to an enemy of the local player. */
     bool isEnemy(const PlayerStore& playerStore) const;
 
+    /** Spawns the effect that shows where a command was issued, with the given offset (in pixels) from a tile. */
+    void spawnIssueCommandEffect(const MapNode& tile, const glm::vec2& offset = { 0.f, 0.f }) const;
+
 private:
     bool isEntityTargetableBySelection(const PlayerContext& playerContext) const;
 
@@ -64,6 +73,10 @@ public:
 protected:
     std::weak_ptr<OwnerComponent> weakOwnerComponent;
     std::weak_ptr<VoiceComponent> weakVoiceComponent;
+
+private:
+    std::shared_ptr<const EntityFactory> entityFactory;
+    const EffectDef* issueCommandEffectDef;
 };
 
 }  // namespace Rival

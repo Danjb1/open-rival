@@ -1,21 +1,28 @@
 #include "entity/components/InteractionComponent.h"
 
 #include <memory>
+#include <utility>  // std::move
 #include <vector>
 
 #include "commands/AttackCommand.h"
 #include "entity/Entity.h"
+#include "entity/EntityFactory.h"
 #include "entity/components/AttackComponent.h"
 #include "entity/components/OwnerComponent.h"
 #include "entity/components/VoiceComponent.h"
 #include "game/PlayerContext.h"
+#include "game/World.h"
+#include "gfx/RenderUtils.h"
 
 namespace Rival {
 
 const std::string InteractionComponent::key = "interaction";
 
-InteractionComponent::InteractionComponent()
+InteractionComponent::InteractionComponent(
+        std::shared_ptr<const EntityFactory> entityFactory, const EffectDef* issueCommandEffectDef)
     : EntityComponent(key)
+    , entityFactory(std::move(entityFactory))
+    , issueCommandEffectDef(issueCommandEffectDef)
 {
 }
 
@@ -67,6 +74,8 @@ void InteractionComponent::onTargeted(
         // Issue an AttackCommand
         std::vector<int> entityIds = playerContext.getSelectedEntityIdsVector();
         cmdInvoker.dispatchCommand(std::make_shared<AttackCommand>(entityIds, entity->getId()));
+
+        spawnIssueCommandEffect(entity->getPos());
     }
 }
 
@@ -74,6 +83,24 @@ bool InteractionComponent::isEnemy(const PlayerStore& playerStore) const
 {
     const auto ownerComponent = weakOwnerComponent.lock();
     return ownerComponent && !playerStore.isSameTeam(ownerComponent->getPlayerId());
+}
+
+void InteractionComponent::spawnIssueCommandEffect(const MapNode& tile, const glm::vec2& offset) const
+{
+    if (!issueCommandEffectDef)
+    {
+        return;
+    }
+
+    // The effect should be centered on the entity's tile
+    const glm::vec2 spriteOffset = {
+        -(RenderUtils::entityDrawOffsetX + (RenderUtils::entityWidthPx - RenderUtils::tileWidthPx) / 2.f),
+        -(RenderUtils::entityDrawOffsetY + (RenderUtils::entityHeightPx - RenderUtils::tileHeightPx) / 2.f),
+    };
+
+    std::shared_ptr<Entity> effect =
+            entityFactory->createEffect(*issueCommandEffectDef, Facing::North, offset + spriteOffset);
+    entity->getWorld()->requestAddLocalEntity(effect, tile.x, tile.y);
 }
 
 bool InteractionComponent::isEntityTargetableBySelection(const PlayerContext& playerContext) const
