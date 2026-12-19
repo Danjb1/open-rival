@@ -8,6 +8,7 @@ v0.5.0
 - Added resting mechanic
 - Units now target nearby enemies automatically
 - Allow buildings to be selected and attacked
+- Added visual effect when issuing a command
 - Fixed melee units attacking from too far away
 - Fixed team colors being rendered incorrectly
 - Improved performance and stability

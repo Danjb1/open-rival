@@ -8,7 +8,7 @@
 #include "entity/components/AttackComponent.h"
 #include "entity/components/MovementComponent.h"
 #include "entity/components/OwnerComponent.h"
-#include "entity/components/VoiceComponent.h"
+#include "entity/components/UnitVoiceComponent.h"
 #include "game/PlayerContext.h"
 #include "gfx/RenderUtils.h"
 
@@ -20,6 +20,7 @@ void UnitInteractionComponent::onEntityFirstAddedToWorld(World* world)
 
     weakMovementComponent = entity->getComponentWeak<MovementComponent>(MovementComponent::key);
     weakAttackComponent = entity->getComponentWeak<AttackComponent>(AttackComponent::key);
+    weakVoiceComponent = entity->getComponentWeak<UnitVoiceComponent>(UnitVoiceComponent::key);
 }
 
 void UnitInteractionComponent::onSelected(const PlayerStore& playerStore, bool isLeader)

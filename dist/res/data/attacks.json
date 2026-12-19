@@ -245,12 +245,14 @@
     {
       "accuracy": 25,
       "damage": 92,
+      "impactSound": "explosion",
       "name": "Giant Rocks - Catapult",
       "projectile": "boulder",
       "projectileSpeed": 10,
       "range": 7,
       "reloadTime": 2300,
-      "splashDamage": true
+      "splashDamage": true,
+      "sound": "ballista_fire"
     },
     {
       "accuracy": 25,

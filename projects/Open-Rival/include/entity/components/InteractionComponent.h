@@ -15,7 +15,6 @@ namespace Rival {
 class EffectDef;
 class EntityFactory;
 class OwnerComponent;
-class VoiceComponent;
 struct PlayerContext;
 
 /**
@@ -72,7 +71,6 @@ public:
 
 protected:
     std::weak_ptr<OwnerComponent> weakOwnerComponent;
-    std::weak_ptr<VoiceComponent> weakVoiceComponent;
 
 private:
     std::shared_ptr<const EntityFactory> entityFactory;

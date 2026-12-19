@@ -7,9 +7,8 @@
 ### Building Selection
 
 - Play a sound when a building is selected
-    - Create a BuildingVoiceComponent?
 
-### Training UnitsR
+### Training Units
 
 - Add training area to building UI
 - When training a unit, unit appears in UI with training meter
@@ -22,7 +21,6 @@
 ## Bugs
 <!----------------------------------------------------------------------------->
 
-- Catapult makes no sound when attacking (attacks.json)
 - Menu background becomes stretched when resized (should keep aspect ratio)
 
 <!----------------------------------------------------------------------------->

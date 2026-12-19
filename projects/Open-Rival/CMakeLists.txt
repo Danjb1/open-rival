@@ -40,6 +40,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/BasicAnimationComponent.cpp
     src/entity/components/BuildingAnimationComponent.cpp
     src/entity/components/BuildingInteractionComponent.cpp
+    src/entity/components/BuildingVoiceComponent.cpp
     src/entity/components/ColorComponent.cpp
     src/entity/components/DeathEffectComponent.cpp
     src/entity/components/EffectAnimationComponent.cpp
@@ -61,6 +62,7 @@ set(OPEN_RIVAL_SOURCES
     src/entity/components/SpriteComponent.cpp
     src/entity/components/UnitAnimationComponent.cpp
     src/entity/components/UnitInteractionComponent.cpp
+    src/entity/components/UnitVoiceComponent.cpp
     src/entity/components/VoiceComponent.cpp
     src/entity/components/WalkerComponent.cpp
     src/entity/components/WallComponent.cpp
@@ -217,6 +219,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/BasicAnimationComponent.h
     include/entity/components/BuildingAnimationComponent.h
     include/entity/components/BuildingInteractionComponent.h
+    include/entity/components/BuildingVoiceComponent.h
     include/entity/components/ColorComponent.h
     include/entity/components/DeathEffectComponent.h
     include/entity/components/EffectAnimationComponent.h
@@ -239,6 +242,7 @@ set(OPEN_RIVAL_HEADERS
     include/entity/components/SpriteComponent.h
     include/entity/components/UnitAnimationComponent.h
     include/entity/components/UnitInteractionComponent.h
+    include/entity/components/UnitVoiceComponent.h
     include/entity/components/VoiceComponent.h
     include/entity/components/WalkerComponent.h
     include/entity/components/WallComponent.h

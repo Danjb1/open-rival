@@ -8,6 +8,7 @@ namespace Rival {
 
 class AttackComponent;
 class MovementComponent;
+class UnitVoiceComponent;
 
 /**
  * InteractionComponent for units, which can be ordered to move and attack.
@@ -36,6 +37,7 @@ private:
 private:
     std::weak_ptr<MovementComponent> weakMovementComponent;
     std::weak_ptr<AttackComponent> weakAttackComponent;
+    std::weak_ptr<UnitVoiceComponent> weakVoiceComponent;
 };
 
 }  // namespace Rival

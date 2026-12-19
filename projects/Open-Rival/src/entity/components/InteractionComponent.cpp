@@ -9,7 +9,7 @@
 #include "entity/EntityFactory.h"
 #include "entity/components/AttackComponent.h"
 #include "entity/components/OwnerComponent.h"
-#include "entity/components/VoiceComponent.h"
+#include "entity/components/UnitVoiceComponent.h"
 #include "game/PlayerContext.h"
 #include "game/World.h"
 #include "gfx/RenderUtils.h"
@@ -29,7 +29,6 @@ InteractionComponent::InteractionComponent(
 void InteractionComponent::onEntityFirstAddedToWorld(World*)
 {
     weakOwnerComponent = entity->getComponentWeak<OwnerComponent>(OwnerComponent::key);
-    weakVoiceComponent = entity->getComponentWeak<VoiceComponent>(VoiceComponent::key);
 }
 
 bool InteractionComponent::isSelectable() const
@@ -65,7 +64,7 @@ void InteractionComponent::onTargeted(
         {
             // Play a sound (from a currently-selected unit)
             std::shared_ptr<Entity> selectedEntity = playerContext.getFirstSelectedEntity().lock();
-            if (const auto voiceComponent = selectedEntity->getComponent<VoiceComponent>())
+            if (const auto voiceComponent = selectedEntity->getComponent<UnitVoiceComponent>())
             {
                 voiceComponent->playSound(UnitSoundType::Move);
             }

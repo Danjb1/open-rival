@@ -18,6 +18,7 @@
 #include "entity/components/BasicAnimationComponent.h"
 #include "entity/components/BuildingAnimationComponent.h"
 #include "entity/components/BuildingInteractionComponent.h"
+#include "entity/components/BuildingVoiceComponent.h"
 #include "entity/components/ColorComponent.h"
 #include "entity/components/DeathEffectComponent.h"
 #include "entity/components/EffectAnimationComponent.h"
@@ -35,7 +36,7 @@
 #include "entity/components/SpriteComponent.h"
 #include "entity/components/UnitAnimationComponent.h"
 #include "entity/components/UnitInteractionComponent.h"
-#include "entity/components/VoiceComponent.h"
+#include "entity/components/UnitVoiceComponent.h"
 #include "entity/components/WalkerComponent.h"
 #include "entity/components/WallComponent.h"
 #include "game/Animations.h"
@@ -150,8 +151,8 @@ std::shared_ptr<Entity> EntityFactory::createUnit(const UnitPlacement& unitPlace
         unit->attach(std::make_shared<AutoTargetComponent>(unitPlacement.range));
     }
 
-    // VoiceComponent
-    unit->attach(std::make_shared<VoiceComponent>(resources, audioSystem, *unitDef));
+    // UnitVoiceComponent
+    unit->attach(std::make_shared<UnitVoiceComponent>(resources, audioSystem, *unitDef));
 
     // HitboxComponent
     unit->attach(std::make_shared<HitboxComponent>(unitDef->hitboxWidth, unitDef->hitboxHeight));
@@ -241,6 +242,9 @@ std::shared_ptr<Entity> EntityFactory::createBuilding(
 
     // PassabilityComponent
     building->attach(std::make_shared<PassabilityComponent>(TilePassability::Building));
+
+    // BuildingVoiceComponent
+    building->attach(std::make_shared<BuildingVoiceComponent>(resources, audioSystem, *buildingDef));
 
     // BuildingInteractionComponent
     building->attach(std::make_shared<BuildingInteractionComponent>(

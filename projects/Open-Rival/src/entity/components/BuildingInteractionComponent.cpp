@@ -1,8 +1,16 @@
 #include "entity/components/BuildingInteractionComponent.h"
 
-#include "entity/components/VoiceComponent.h"
+#include "entity/Entity.h"
+#include "entity/components/BuildingVoiceComponent.h"
 
 namespace Rival {
+
+void BuildingInteractionComponent::onEntityFirstAddedToWorld(World* world)
+{
+    InteractionComponent::onEntityFirstAddedToWorld(world);
+
+    weakVoiceComponent = entity->getComponentWeak<BuildingVoiceComponent>(BuildingVoiceComponent::key);
+}
 
 void BuildingInteractionComponent::onSelected(const PlayerStore& playerStore, bool /*isLeader*/)
 {
@@ -12,10 +20,9 @@ void BuildingInteractionComponent::onSelected(const PlayerStore& playerStore, bo
         return;
     }
 
-    // TODO: Buildings don't have a VoiceComponent yet
     if (const auto voiceComponent = weakVoiceComponent.lock())
     {
-        voiceComponent->playSound(UnitSoundType::Select);
+        voiceComponent->playSound(BuildingSoundType::Select);
     }
 }
 
