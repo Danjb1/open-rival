@@ -31,10 +31,10 @@
 - **026:** Elf - Combat Camp
 - **027:** Elf - Arsenal
 - **028:** Elf - Duel Range
-- **039:** Elf - Holy Nest
+- **029:** Elf - Holy Nest
 - **030:** Elf - Miner Guildhall
-- **031:** Elf - Council of Runes
-- **032:** Elf - Abbey Tower
+- **031:** Elf - Abbey Tower
+- **032:** Elf - Council of Runes
 - **033:** Elf - Harbour
 - **034:** Elf - Warning Tower
 - **035:** Elf - Tree Wall

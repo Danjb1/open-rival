@@ -4,10 +4,6 @@
 ## WIP
 <!----------------------------------------------------------------------------->
 
-### Building Selection
-
-- Play a sound when a building is selected
-
 ### Training Units
 
 - Add training area to building UI
